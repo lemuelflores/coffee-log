@@ -98,6 +98,8 @@ export default defineNuxtConfig({
       },
     ],
     "@pinia/nuxt",
+    "nuxt-clarity-analytics",
+    "nuxt-umami",
   ],
 
   vite: {

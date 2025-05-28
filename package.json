@@ -19,6 +19,8 @@
     "chart.js": "^4.4.1",
     "dexie": "^3.2.4",
     "nuxt": "^3.13.0",
+    "nuxt-clarity-analytics": "0.0.9",
+    "nuxt-umami": "3.2.0",
     "pinia": "^3.0.2",
     "primeicons": "^7.0.0",
     "primevue": "^4.3.4",
