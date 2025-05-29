@@ -131,8 +131,7 @@ export const semantic = {
     paddingX: "0.875rem",
     paddingY: "0.625rem",
     borderRadius: "{borderRadius.xl}",
-    shadow:
-      "0 4px 6px -1px rgba(14, 165, 233, 0.06), 0 2px 4px -2px rgba(14, 165, 233, 0.04)",
+    shadow: "var(--shadow-sm)",
     sm: {
       fontSize: "0.875rem",
       paddingX: "0.75rem",
@@ -148,8 +147,7 @@ export const semantic = {
       style: "solid",
       color: "transparent",
       offset: "0px",
-      shadow:
-        "0 8px 12px -2px rgba(14, 165, 233, 0.1), 0 4px 8px -4px rgba(14, 165, 233, 0.08), 0 0 0 3px rgba(14, 165, 233, 0.05)",
+      shadow: "var(--shadow-glow)",
     },
     transitionDuration: "0.3s",
   },
@@ -195,23 +193,20 @@ export const semantic = {
   overlay: {
     select: {
       borderRadius: "{borderRadius.xl}",
-      shadow:
-        "0 20px 25px -5px rgba(14, 165, 233, 0.1), 0 8px 10px -6px rgba(14, 165, 233, 0.05)",
+      shadow: "var(--shadow-lg)",
     },
     popover: {
       borderRadius: "{borderRadius.xl}",
       padding: "1.25rem",
-      shadow:
-        "0 20px 25px -5px rgba(14, 165, 233, 0.1), 0 8px 10px -6px rgba(14, 165, 233, 0.05)",
+      shadow: "var(--shadow-lg)",
     },
     modal: {
       borderRadius: "{borderRadius.2xl}",
       padding: "1.5rem",
-      shadow: "0 25px 50px -12px rgba(14, 165, 233, 0.12)",
+      shadow: "var(--shadow-xl)",
     },
     navigation: {
-      shadow:
-        "0 10px 15px -3px rgba(14, 165, 233, 0.1), 0 4px 6px -4px rgba(14, 165, 233, 0.05)",
+      shadow: "var(--shadow-md)",
     },
   },
   colorScheme: {
@@ -265,8 +260,7 @@ export const semantic = {
         floatLabelActiveColor: "{steel.500}",
         floatLabelInvalidColor: "{red.600}",
         iconColor: "{azure.500}",
-        shadow:
-          "0 4px 6px -1px rgba(14, 165, 233, 0.06), 0 2px 4px -2px rgba(14, 165, 233, 0.04)",
+        shadow: "var(--shadow-md)",
       },
       text: {
         color: "{steel.900}",
@@ -391,8 +385,7 @@ export const semantic = {
         floatLabelActiveColor: "{charcoal.400}",
         floatLabelInvalidColor: "{red.400}",
         iconColor: "{azure.400}",
-        shadow:
-          "0 4px 6px -1px rgba(14, 165, 233, 0.08), 0 2px 4px -2px rgba(14, 165, 233, 0.06)",
+        shadow: "var(--shadow-md)",
       },
       text: {
         color: "{pearl.50}",
