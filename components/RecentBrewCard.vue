@@ -2,7 +2,7 @@
   <div class="py-3">
     <!-- Row 1: Bean Name and Rating -->
     <div class="flex justify-between items-center gap-3">
-      <h4 class="font-semibold flex-grow">{{ beanName }}</h4>
+      <h4 class="font-semibold flex-grow text-surface-900 dark:text-surface-800">{{ beanName }}</h4>
       <div class="flex-shrink-0">
         <Rating :modelValue="props.brew.rating" readonly :cancel="false" />
       </div>
@@ -11,7 +11,7 @@
     <!-- Row 2: Brew Method and Date -->
     <div class="flex justify-between items-baseline gap-3 mt-1">
       <MyTag>{{ brewMethodName }}</MyTag>
-      <p class="text-xs text-gray-500 flex-shrink-0">{{ formatDate(props.brew.date) }}</p>
+      <p class="text-xs text-surface-500 dark:text-surface-400 flex-shrink-0">{{ formatDate(props.brew.date) }}</p>
     </div>
   </div>
 </template>

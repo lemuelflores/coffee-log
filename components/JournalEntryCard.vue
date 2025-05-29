@@ -5,14 +5,14 @@
       <div class="flex-1 min-w-0 pr-2">
         <!-- Coffee Bean and Brew Method -->
         <div class="mb-1 flex items-center gap-2">
-          <span class="text-lg font-semibold text-gray-800">{{ getBeanName(props.brew.beanId) }}</span>
+          <span class="text-lg font-semibold text-surface-900 dark:text-surface-800">{{ getBeanName(props.brew.beanId) }}</span>
           <MyTag>{{ getMethodName(props.brew.methodId) }}</MyTag>
         </div>
 
         <!-- Rating and Date/Time - shown on mobile -->
         <div class="flex items-center gap-2 flex-wrap sm:hidden">
           <Rating v-if="props.brew.rating !== null && props.brew.rating !== undefined" :modelValue="props.brew.rating" readonly :cancel="false" class="text-amber-400 text-xs" />
-          <span class="text-xs text-slate-500">{{ formatShortDate(props.brew.date) }} • {{ formatTimePart(props.brew.date) }}</span>
+          <span class="text-xs text-surface-500 dark:text-surface-400">{{ formatShortDate(props.brew.date) }} • {{ formatTimePart(props.brew.date) }}</span>
         </div>
       </div>
 
@@ -20,12 +20,12 @@
       <div class="hidden sm:flex items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-2">
           <Rating v-if="props.brew.rating !== null && props.brew.rating !== undefined" :modelValue="props.brew.rating" readonly :cancel="false" class="text-amber-400 text-xs" />
-          <span class="text-xs text-slate-500">{{ formatShortDate(props.brew.date) }} • {{ formatTimePart(props.brew.date) }}</span>
+          <span class="text-xs text-surface-500 dark:text-surface-400">{{ formatShortDate(props.brew.date) }} • {{ formatTimePart(props.brew.date) }}</span>
         </div>
         <Menu ref="itemMenu" :model="menuItems" :popup="true" />
         <Button
           icon="pi pi-ellipsis-v"
-          class="p-button-text p-button-rounded p-button-sm text-slate-500 hover:text-slate-700 hover:bg-slate-200 h-7 w-7"
+          class="p-button-text p-button-rounded p-button-sm text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200 hover:bg-surface-200 dark:hover:bg-surface-700 h-7 w-7"
           @click="toggleItemMenu"
         />
       </div>
@@ -35,14 +35,14 @@
         <Menu ref="itemMenu" :model="menuItems" :popup="true" />
         <Button
           icon="pi pi-ellipsis-v"
-          class="p-button-text p-button-rounded p-button-sm text-slate-500 hover:text-slate-700 hover:bg-slate-200 h-7 w-7"
+          class="p-button-text p-button-rounded p-button-sm text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200 hover:bg-surface-200 dark:hover:bg-surface-700 h-7 w-7"
           @click="toggleItemMenu"
         />
       </div>
     </div>
 
     <!-- Line 2: Key Metrics -->
-    <div class="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 text-xs text-slate-700 mb-2">
+    <div class="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 text-xs text-surface-700 dark:text-surface-500 mb-2">
       <span v-if="props.brew.dose !== null && props.brew.yield !== null" class="flex items-center">
         <span class="mr-0.5">⚖️</span> {{ props.brew.dose }}g → {{ props.brew.yield }}g
       </span>
@@ -58,13 +58,13 @@
     </div>
 
     <!-- Line 3: Grind Details -->
-    <div v-if="props.brew.grinderId && getGrinderName(props.brew.grinderId) !== 'Unknown Grinder'" class="flex flex-wrap items-center text-xs text-slate-600 mb-2 gap-x-2">
+    <div v-if="props.brew.grinderId && getGrinderName(props.brew.grinderId) !== 'Unknown Grinder'" class="flex flex-wrap items-center text-xs text-surface-600 dark:text-surface-400 mb-2 gap-x-2">
       <span>Grinder: {{ getGrinderName(props.brew.grinderId) }}</span>
-      <span v-if="props.brew.grindSetting" class="bg-slate-100 text-slate-700 text-[0.65rem] px-2 py-0.5 rounded-full ml-1 sm:ml-2">{{ props.brew.grindSetting }}</span>
+      <span v-if="props.brew.grindSetting" class="bg-surface-100 dark:bg-surface-700 text-surface-700 dark:text-surface-500 text-[0.65rem] px-2 py-0.5 rounded-full ml-1 sm:ml-2">{{ props.brew.grindSetting }}</span>
     </div>
 
     <!-- Line 4: Flavor Notes -->
-    <div v-if="props.brew.tastingNotes && props.brew.tastingNotes.trim() !== ''" class="text-xs italic text-slate-600 bg-slate-50 p-2 rounded-md">
+    <div v-if="props.brew.tastingNotes && props.brew.tastingNotes.trim() !== ''" class="text-xs italic text-surface-600 dark:text-surface-400 bg-surface-50 dark:bg-surface-800 p-2 rounded-md">
       {{ props.brew.tastingNotes.substring(0, 70) }}{{ props.brew.tastingNotes.length > 70 ? '...' : '' }}
     </div>
   </MyCard>

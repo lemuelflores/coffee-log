@@ -11,33 +11,13 @@
       />
     </div>
 
-    <MyCard class="mb-8">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-        <!-- Bean Stats -->
-        <div>
-          <p class="text-xs text-slate-700 mb-0.5">Total Beans</p>
-          <p class="text-slate-900 font-semibold">{{ totalBeans }}</p>
-        </div>
-
-        <!-- Brew Stats -->
-        <div>
-          <p class="text-xs text-slate-700 mb-0.5">Total Brews</p>
-          <p class="text-slate-900 font-semibold">{{ totalBrews }}</p>
-        </div>
-
-        <!-- Top Rated Bean -->
-        <div>
-          <p class="text-xs text-slate-700  mb-0.5">Top Rated Bean</p>
-          <p class="text-slate-900 truncate font-semibold" :title="topRatedBean">{{ topRatedBean }}</p>
-        </div>
-
-        <!-- Favorite Method -->
-        <div>
-          <p class="text-xs text-slate-700  mb-0.5">Favorite Method</p>
-          <p class="text-slate-900 truncate font-semibold" :title="favoriteMethod">{{ favoriteMethod }}</p>
-        </div>
-      </div>
-    </MyCard>
+    <CoffeeSummaryCard
+      class="mb-8"
+      :totalBeans="totalBeans"
+      :totalBrews="totalBrews"
+      :topRatedBean="topRatedBean"
+      :favoriteMethod="favoriteMethod"
+    />
 
     <!-- Recent Brews Section -->
     <div class="flex justify-between items-center mb-6">
@@ -110,7 +90,6 @@
 </template>
 
 <script lang="ts" setup>
-import { $dt } from "@primeuix/themes";
 import RecentBrewCard from "~/components/RecentBrewCard.vue";
 import {
   useBeanStore,
@@ -200,10 +179,6 @@ const flavorData = ref<{
   labels: string[];
   datasets: Array<{
     label: string;
-    backgroundColor: string;
-    borderColor: string;
-    pointBackgroundColor: string;
-    pointBorderColor: string;
     data: number[];
   }>;
 }>({
@@ -211,10 +186,6 @@ const flavorData = ref<{
   datasets: [
     {
       label: "Flavor Profile",
-      backgroundColor: "rgba(14, 165, 233, 0.2)",
-      borderColor: "rgba(14, 165, 233, 1)",
-      pointBackgroundColor: "rgba(14, 165, 233, 1)",
-      pointBorderColor: $dt("pearl.50").value,
       data: [],
     },
   ],
@@ -225,15 +196,6 @@ const flavorOptions = {
   maintainAspectRatio: false,
   scales: {
     r: {
-      angleLines: {
-        color: "rgba(0, 0, 0, 0.1)",
-      },
-      grid: {
-        color: "rgba(0, 0, 0, 0.1)",
-      },
-      pointLabels: {
-        color: $dt("steel.500").value,
-      },
       ticks: {
         display: false,
       },
@@ -251,8 +213,6 @@ const ratingData = ref<{
   datasets: Array<{
     label: string;
     data: number[];
-    borderColor: string;
-    backgroundColor: string;
     tension: number;
     fill: boolean;
   }>;
@@ -262,8 +222,6 @@ const ratingData = ref<{
     {
       label: "Average Rating",
       data: [],
-      borderColor: "rgba(14, 165, 233, 1)",
-      backgroundColor: "rgba(14, 165, 233, 0.1)",
       tension: 0.4,
       fill: true,
     },
@@ -293,28 +251,12 @@ const methodData = ref<{
   labels: string[];
   datasets: Array<{
     data: number[];
-    backgroundColor: string[];
-    hoverBackgroundColor: string[];
   }>;
 }>({
   labels: [],
   datasets: [
     {
       data: [],
-      backgroundColor: [
-        $dt("azure.500").value,
-        $dt("azure.400").value,
-        $dt("azure.300").value,
-        $dt("azure.200").value,
-        $dt("azure.100").value,
-      ],
-      hoverBackgroundColor: [
-        $dt("azure.600").value,
-        $dt("azure.500").value,
-        $dt("azure.400").value,
-        $dt("azure.300").value,
-        $dt("azure.200").value,
-      ],
     },
   ],
 });
@@ -345,15 +287,6 @@ onMounted(async () => {
   processRatingData();
   processMethodData();
 });
-
-function getBeanName(beanId: number): string {
-  const bean = beanStore.beans.find((b) => b.id === beanId);
-  return bean ? bean.name : "Unknown Bean";
-}
-
-function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString();
-}
 
 function processFlavorData() {
   // Extract flavor profiles from beans
@@ -450,10 +383,3 @@ function processMethodData() {
   methodData.value.datasets[0].data = methodDataArray.map((item) => item.count);
 }
 </script>
-
-<style scoped>
-.size-full {
-  width: 100%;
-  height: 100%;
-}
-</style>

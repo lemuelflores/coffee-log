@@ -3,14 +3,14 @@
     <!-- Top Row: Name, Favorite, Actions -->
     <div class="flex justify-between items-start mb-4">
       <div>
-        <h3 class="text-lg font-semibold text-gray-800" :title="props.bean.name">{{ props.bean.name }}</h3>
-        <p v-if="props.bean.roaster" class="text-sm text-slate-600 truncate" :title="props.bean.roaster">by {{ props.bean.roaster }}</p>
+        <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-800" :title="props.bean.name">{{ props.bean.name }}</h3>
+        <p v-if="props.bean.roaster" class="text-sm text-surface-600 dark:text-surface-400 truncate" :title="props.bean.roaster">by {{ props.bean.roaster }}</p>
       </div>
       <div class="flex items-center flex-shrink-0">
         <Menu ref="itemMenu" :model="menuItems" :popup="true" />
         <Button
           icon="pi pi-ellipsis-v"
-          class="p-button-text p-button-rounded p-button-sm text-slate-500 hover:text-slate-700 hover:bg-slate-200 h-9 w-9"
+          class="p-button-text p-button-rounded p-button-sm text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200 hover:bg-surface-200 dark:hover:bg-surface-700 h-9 w-9"
           @click="toggleItemMenu"
         />
       </div>
@@ -19,15 +19,15 @@
     <!-- Middle Section: Details Grid -->
     <div class="grid grid-cols-2 gap-x-5 gap-y-4 text-sm">
       <div>
-        <p class="text-xs text-slate-700 font-semibold mb-0.5">Origin</p>
-        <p class="text-sm text-slate-600 truncate" :title="props.bean.origin">{{ props.bean.origin || '-' }}</p>
+        <p class="text-xs text-surface-700 dark:text-surface-500 font-semibold mb-0.5">Origin</p>
+        <p class="text-sm text-surface-600 dark:text-surface-400 truncate" :title="props.bean.origin">{{ props.bean.origin || '-' }}</p>
       </div>
       <div>
-        <p class="text-xs text-slate-700 font-semibold mb-0.5">Process</p>
-        <p class="text-sm text-slate-600">{{ props.bean.process || '-' }}</p>
+        <p class="text-xs text-surface-700 dark:text-surface-500 font-semibold mb-0.5">Process</p>
+        <p class="text-sm text-surface-600 dark:text-surface-400">{{ props.bean.process || '-' }}</p>
       </div>
       <div>
-        <p class="text-xs text-slate-700 font-semibold mb-0.5">Roast Level</p>
+        <p class="text-xs text-surface-700 dark:text-surface-500 font-semibold mb-0.5">Roast Level</p>
         <div class="flex items-center mt-0.5">
           <span
             v-if="props.bean.roastLevel"
@@ -35,19 +35,19 @@
             :style="{ backgroundColor: getRoastLevelColor(props.bean.roastLevel) }"
             :title="props.bean.roastLevel + ' roast'"
           ></span>
-          <p class="text-sm text-slate-600">{{ props.bean.roastLevel || '-' }}</p>
+          <p class="text-sm text-surface-600 dark:text-surface-400">{{ props.bean.roastLevel || '-' }}</p>
         </div>
       </div>
       <div>
-        <p class="text-xs text-slate-700 font-semibold mb-0.5">Roast Date</p>
-        <p class="text-sm text-slate-600">{{ formatDate(props.bean.roastDate) }}</p>
+        <p class="text-xs text-surface-700 dark:text-surface-500 font-semibold mb-0.5">Roast Date</p>
+        <p class="text-sm text-surface-600 dark:text-surface-400">{{ formatDate(props.bean.roastDate) }}</p>
       </div>
       <div>
-        <p class="text-xs text-slate-700 font-semibold mb-1">Flavor Notes</p>
-        <p class="text-sm text-slate-600 font-normal">{{ props.bean.flavor || '-' }}</p>
+        <p class="text-xs text-surface-700 dark:text-surface-500 font-semibold mb-1">Flavor Notes</p>
+        <p class="text-sm text-surface-600 dark:text-surface-400 font-normal">{{ props.bean.flavor || '-' }}</p>
       </div>
       <div>
-        <p class="text-xs text-slate-700 font-semibold mb-1">Rating</p>
+        <p class="text-xs text-surface-700 dark:text-surface-500 font-semibold mb-1">Rating</p>
         <Rating
           :modelValue="props.bean.rating || 0"
           @update:modelValue="$emit('set-rating', { bean: props.bean, rating: $event })"

@@ -4,22 +4,22 @@
     <div class="flex justify-between items-start">
       <div class="flex-grow">
         <div class="flex items-center gap-2">
-          <h4 class="inline text-lg font-semibold text-gray-800">{{ props.grinder.name }}</h4>
-          <p v-if="props.grinder.brand" class="inline text-xs text-gray-700">{{ props.grinder.brand }}</p>
+          <h4 class="inline text-lg font-semibold text-surface-900 dark:text-surface-800">{{ props.grinder.name }}</h4>
+          <p v-if="props.grinder.brand" class="inline text-xs text-surface-700 dark:text-surface-500">{{ props.grinder.brand }}</p>
         </div>
       </div>
       <div class="flex items-center flex-shrink-0">
         <Menu ref="itemMenu" :model="menuItems" :popup="true" />
         <Button
           icon="pi pi-ellipsis-v"
-          class="p-button-text p-button-rounded p-button-sm text-slate-500 hover:text-slate-700 hover:bg-slate-200 h-9 w-9"
+          class="p-button-text p-button-rounded p-button-sm text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200 hover:bg-surface-200 dark:hover:bg-surface-700 h-9 w-9"
           @click="toggleItemMenu"
         />
       </div>
     </div>
 
     <!-- Details Section -->
-    <div class="space-y-1 text-xs text-gray-600">
+    <div class="space-y-1 text-xs text-surface-600 dark:text-surface-400">
       <p v-if="props.grinder.type"><span class="font-medium">Type:</span> {{ props.grinder.type }}</p>
       <p v-if="props.grinder.burr"><span class="font-medium">Burr:</span> {{ props.grinder.burr }}</p>
     </div>
