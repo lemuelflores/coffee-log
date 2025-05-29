@@ -125,6 +125,6 @@ export default defineNuxtConfig({
   },
 
   colorMode: {
-    classSuffix: '',
+    classSuffix: "",
   },
 });
