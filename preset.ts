@@ -288,13 +288,13 @@ export const semantic = {
           color: "{steel.900}",
         },
         popover: {
-          background: "rgba(255, 255, 255, 0.98)",
-          borderColor: "rgba(148, 163, 184, 0.45)", // Increased from 0.3 for more pronounced borders
+          background: "{pearl.50}",
+          borderColor: "rgba(148, 163, 184, 0.45)",
           color: "{steel.900}",
         },
         modal: {
-          background: "rgba(255, 255, 255, 0.98)",
-          borderColor: "rgba(148, 163, 184, 0.45)", // Increased from 0.3 for more pronounced borders
+          background: "{pearl.50}",
+          borderColor: "rgba(148, 163, 184, 0.45)",
           color: "{steel.900}",
         },
       },
@@ -409,17 +409,17 @@ export const semantic = {
       },
       overlay: {
         select: {
-          background: "{steel.900}", // Changed from rgba(15, 23, 42, 0.95) to make calendar options non-opaque
+          background: "{charcoal.900}",
           borderColor: "rgba(71, 85, 105, 0.4)",
           color: "{steel.50}",
         },
         popover: {
-          background: "rgba(15, 23, 42, 0.95)",
+          background: "{charcoal.900}",
           borderColor: "rgba(71, 85, 105, 0.4)",
           color: "{steel.50}",
         },
         modal: {
-          background: "rgba(15, 23, 42, 0.95)",
+          background: "{charcoal.900}",
           borderColor: "rgba(71, 85, 105, 0.4)",
           color: "{steel.50}",
         },
