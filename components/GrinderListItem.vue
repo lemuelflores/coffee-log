@@ -39,12 +39,12 @@ const menuItems = computed(() => [
   {
     label: "Edit",
     icon: "pi pi-pencil",
-    command: () => emit("edit"),
+    command: () => emit("edit", props.grinder),
   },
   {
     label: "Delete",
     icon: "pi pi-trash",
-    command: () => emit("delete"),
+    command: () => emit("delete", props.grinder),
   },
 ]);
 
