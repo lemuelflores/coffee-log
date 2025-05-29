@@ -1,6 +1,6 @@
 <template>
-  <nav class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white/95 backdrop-blur-lg border-t border-slate-200 shadow-lg dark:bg-slate-900/95 dark:border-slate-700">
-    <div class="flex justify-around items-center h-16 px-2 safe-area-pb">
+  <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-slate-200 shadow-lg dark:bg-slate-900/95 dark:border-slate-700">
+    <div class="max-w-md mx-auto flex justify-around items-center h-16 px-2 safe-area-pb">
       <NuxtLink
         v-for="item in navItems"
         :key="item.path"

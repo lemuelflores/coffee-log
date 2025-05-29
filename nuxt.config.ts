@@ -24,6 +24,7 @@ export default defineNuxtConfig({
   modules: [
     "@vueuse/nuxt",
     "@primevue/nuxt-module",
+    "@nuxtjs/color-mode",
     [
       "@vite-pwa/nuxt",
       {
@@ -121,5 +122,9 @@ export default defineNuxtConfig({
         },
       },
     },
+  },
+
+  colorMode: {
+    classSuffix: '',
   },
 });

@@ -8,37 +8,23 @@
         </h1>
       </NuxtLink>
 
-      <!-- Desktop Navigation (hidden on small screens) -->
-      <nav class="hidden md:flex">
-        <ul class="flex space-x-2">
-          <li v-for="item in navItems" :key="item.path">
-            <NuxtLink
-              :to="item.path"
-              class="nav-link flex items-center space-x-2 px-3 py-2 rounded-xl text-sm md:text-base transition"
-              :class="[
-                route.path === item.path
-                  ? 'text-primary-600 dark:text-primary-400'
-                  : 'text-slate-700 hover:text-primary-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700/40'
-              ]"
-            >
-              <i :class="item.icon" class="text-sm"></i>
-              <span class="hidden md:inline font-medium">{{ item.name }}</span>
-            </NuxtLink>
-          </li>
-        </ul>
-      </nav>
+      <!-- Dark Mode Toggle -->
+      <Button
+        @click="toggleColorMode"
+        :icon="colorMode.preference === 'dark' ? 'pi pi-sun' : 'pi pi-moon'"
+        text
+        rounded
+        :title="colorMode.preference === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+        class="!text-slate-700 dark:!text-slate-300 hover:!bg-slate-200/60 dark:hover:!bg-slate-700/40"
+      />
     </div>
   </header>
 </template>
 
 <script setup>
-const route = useRoute();
+const colorMode = useColorMode();
 
-const navItems = [
-  { name: "Dashboard", path: "/", icon: "pi pi-home" },
-  { name: "Beans", path: "/beans", icon: "pi pi-box" },
-  { name: "Grinders", path: "/grinders", icon: "pi pi-cog" },
-  { name: "Brew Methods", path: "/methods", icon: "pi pi-filter" },
-  { name: "Journal", path: "/journal", icon: "pi pi-book" },
-];
+const toggleColorMode = () => {
+  colorMode.preference = colorMode.preference === "dark" ? "light" : "dark";
+};
 </script>

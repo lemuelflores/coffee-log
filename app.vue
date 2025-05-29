@@ -2,7 +2,7 @@
   <div class="min-h-screen flex flex-col">
     <NuxtLayout>
       <TheHeader class="fixed top-0 left-0 right-0 z-50" />
-      <main class="flex-1 mx-auto max-w-3xl w-full pt-6 px-4 sm:px-6 lg:px-8 pb-24 md:pb-6">
+      <main class="flex-1 mx-auto max-w-3xl w-full pt-6 px-4 sm:px-6 lg:px-8 pb-24">
         <NuxtPage />
       </main>
       <BottomNav />
