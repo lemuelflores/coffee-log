@@ -32,8 +32,8 @@
         />
       </header>
 
-      <MyCard class="mb-8">
-        <div v-if="recentBrews.length > 0" class="space-y-4 divide-y divide-slate-200">
+      <MyCard>
+        <div v-if="recentBrews.length > 0" class="divide-y -my-6">
           <RecentBrewCard v-for="brew in recentBrews" :key="brew.id" :brew="brew" />
         </div>
         <div v-else class="text-center py-8 text-slate-500">

@@ -1,5 +1,5 @@
 <template>
-  <div class="py-3">
+  <div class="py-4">
     <!-- Row 1: Bean Name and Rating -->
     <div class="flex justify-between items-center gap-3">
       <h4 class="font-semibold flex-grow text-surface-900 dark:text-surface-800">{{ beanName }}</h4>
