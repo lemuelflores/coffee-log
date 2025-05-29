@@ -10,7 +10,7 @@
 
     <!-- Row 2: Brew Method and Date -->
     <div class="flex justify-between items-baseline gap-3 mt-1">
-      <p class="text-sm text-gray-700 flex-grow">{{ brewMethodName }}</p>
+      <MyTag>{{ brewMethodName }}</MyTag>
       <p class="text-xs text-gray-500 flex-shrink-0">{{ formatDate(props.brew.date) }}</p>
     </div>
   </div>

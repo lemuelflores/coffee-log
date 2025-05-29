@@ -4,9 +4,9 @@
     <div class="flex justify-between items-start mb-2">
       <div class="flex-1 min-w-0 pr-2">
         <!-- Coffee Bean and Brew Method -->
-        <div class="mb-1">
+        <div class="mb-1 flex items-center gap-2">
           <span class="text-lg font-semibold text-gray-800">{{ getBeanName(props.brew.beanId) }}</span>
-          <span class="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full ml-2">{{ getMethodName(props.brew.methodId) }}</span>
+          <MyTag>{{ getMethodName(props.brew.methodId) }}</MyTag>
         </div>
 
         <!-- Rating and Date/Time - shown on mobile -->
