@@ -60,18 +60,12 @@ const editingMethod = ref<BrewMethod | null>(null);
 const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 const formLoading = ref(false);
 
-// Default brew method factory function
-const createDefaultBrewMethod = (): Omit<BrewMethod, "id"> => ({
-  name: "",
-  description: null,
-});
-
 onMounted(async () => {
   await store.fetchAll();
 });
 
 function openDialog(method: BrewMethod | null = null) {
-  editingMethod.value = method ? { ...method } : createDefaultBrewMethod();
+  editingMethod.value = method ? { ...method } : null;
   showDialog.value = true;
 }
 

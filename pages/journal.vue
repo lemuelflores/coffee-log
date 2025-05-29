@@ -73,22 +73,6 @@ const showDialog = ref(false);
 const editingBrew = ref<Brew | null>(null);
 const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 
-// Default brew factory function
-const createDefaultBrew = (): Omit<Brew, "id"> => ({
-  date: new Date(),
-  beanId: 0, // Will be set by user
-  methodId: 0, // Will be set by user
-  dose: 0, // Will be set by user
-  yield: 0, // Will be set by user
-  time: 0, // Will be set by user
-  grinderId: undefined,
-  grindSetting: "",
-  temperature: undefined,
-  bloomTime: undefined,
-  notes: "",
-  rating: undefined,
-});
-
 const brews = computed(() => {
   return [...brewStore.brews].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
@@ -116,7 +100,7 @@ function openDialog(brew: Brew | null = null) {
       editingBrew.value.date = new Date(editingBrew.value.date);
     }
   } else {
-    editingBrew.value = createDefaultBrew();
+    editingBrew.value = null;
   }
   showDialog.value = true;
 }

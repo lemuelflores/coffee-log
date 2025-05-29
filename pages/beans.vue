@@ -72,17 +72,6 @@ const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 
 const beans = computed(() => beanStore.beans);
 
-// Default bean factory function
-const createDefaultBean = (): Omit<Bean, "id"> => ({
-  name: "",
-  roaster: null,
-  origin: null,
-  process: null,
-  roastDate: null,
-  roastLevel: null,
-  flavor: null,
-});
-
 onMounted(async () => {
   loading.value = true;
   await beanStore.fetchAll();
@@ -96,7 +85,7 @@ function openDialog(bean: Bean | null = null) {
       editingBean.value.roastDate = new Date(editingBean.value.roastDate);
     }
   } else {
-    editingBean.value = createDefaultBean();
+    editingBean.value = null;
   }
   showDialog.value = true;
 }

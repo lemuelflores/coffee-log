@@ -60,20 +60,12 @@ const editingGrinder = ref<Grinder | null>(null);
 const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 const formLoading = ref(false);
 
-// Default grinder factory function
-const createDefaultGrinder = (): Omit<Grinder, "id"> => ({
-  name: "",
-  brand: null,
-  type: "",
-  burr: "",
-});
-
 onMounted(async () => {
   await store.fetchAll();
 });
 
 function openDialog(grinder: Grinder | null = null) {
-  editingGrinder.value = grinder ? { ...grinder } : createDefaultGrinder();
+  editingGrinder.value = grinder ? { ...grinder } : null;
   showDialog.value = true;
 }
 
