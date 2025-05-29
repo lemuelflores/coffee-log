@@ -60,7 +60,9 @@
   </MyCard>
 </template>
 
-<script setup>
+<script lang="ts" setup>
+import { $dt } from "@primeuix/themes";
+
 const props = defineProps({
   bean: {
     type: Object,
@@ -106,18 +108,19 @@ function formatDate(date) {
 }
 
 const getRoastLevelColor = (roastLevel) => {
-  if (!roastLevel) return "#D1D5DB"; // slate-300 (default/-)
-  const level = roastLevel.toLowerCase();
-  if (level.includes("cinnamon")) return "#FCD34D"; // amber-300
-  if (level.includes("light")) return "#FDBA74"; // orange-300
-  if (level.includes("city")) return "#FB923C"; // orange-400
-  if (level.includes("medium")) return "#F97316"; // orange-500
-  if (level.includes("full city")) return "#EA580C"; // orange-600
-  if (level.includes("dark")) return "#A16207"; // yellow-700 (darker, brownish)
-  if (level.includes("vienna")) return "#78350F"; // yellow-800
-  if (level.includes("french")) return "#451A03"; // yellow-950 (very dark brown)
-  if (level.includes("italian")) return "#301d11"; // custom very dark
-  if (level.includes("espresso")) return "#573A28"; // custom dark brown
-  return "#9CA3AF"; // slate-400 (fallback for unknown)
+  switch (roastLevel) {
+    case "Light":
+      return $dt("amber.300").value;
+    case "Medium-Light":
+      return $dt("amber.400").value;
+    case "Medium":
+      return $dt("amber.500").value;
+    case "Medium-Dark":
+      return $dt("amber.700").value;
+    case "Dark":
+      return $dt("amber.900").value;
+    default:
+      return $dt("charcoal.400").value;
+  }
 };
 </script>

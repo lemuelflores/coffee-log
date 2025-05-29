@@ -31,8 +31,8 @@ export default defineNuxtConfig({
           name: "Coffee Journal",
           short_name: "CoffeeJournal",
           description: "Track your coffee brewing journey",
-          theme_color: "#5D4037",
-          background_color: "#F5F5F5",
+          theme_color: "#0ea5e9", // azure.500 from your palette
+          background_color: "#fefefe", // pearl.50 from your palette
           display: "standalone",
           icons: [
             {

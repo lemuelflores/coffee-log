@@ -110,7 +110,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from "vue";
+import { $dt } from "@primeuix/themes";
 import RecentBrewCard from "~/components/RecentBrewCard.vue";
 import {
   useBeanStore,
@@ -214,7 +214,7 @@ const flavorData = ref<{
       backgroundColor: "rgba(14, 165, 233, 0.2)",
       borderColor: "rgba(14, 165, 233, 1)",
       pointBackgroundColor: "rgba(14, 165, 233, 1)",
-      pointBorderColor: "#fff",
+      pointBorderColor: $dt("pearl.50").value,
       data: [],
     },
   ],
@@ -232,7 +232,7 @@ const flavorOptions = {
         color: "rgba(0, 0, 0, 0.1)",
       },
       pointLabels: {
-        color: "#666",
+        color: $dt("steel.500").value,
       },
       ticks: {
         display: false,
@@ -301,13 +301,19 @@ const methodData = ref<{
   datasets: [
     {
       data: [],
-      backgroundColor: ["#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd", "#e0f2fe"],
+      backgroundColor: [
+        $dt("azure.500").value,
+        $dt("azure.400").value,
+        $dt("azure.300").value,
+        $dt("azure.200").value,
+        $dt("azure.100").value,
+      ],
       hoverBackgroundColor: [
-        "#0284c7",
-        "#0ea5e9",
-        "#38bdf8",
-        "#7dd3fc",
-        "#bae6fd",
+        $dt("azure.600").value,
+        $dt("azure.500").value,
+        $dt("azure.400").value,
+        $dt("azure.300").value,
+        $dt("azure.200").value,
       ],
     },
   ],
