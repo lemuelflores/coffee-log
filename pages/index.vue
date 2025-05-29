@@ -1,91 +1,100 @@
 <template>
   <div class="min-h-full">
     <!-- Coffee Summary Section -->
-    <div class="flex justify-between items-center mb-6">
-      <h1>Coffee Summary</h1>
-      <Button
-        label="New Brew"
-        icon="pi pi-plus"
-        class="p-button-primary"
-        @click="$router.push('/journal')"
-      />
-    </div>
+    <section class="mb-8">
+      <header class="flex justify-between items-center mb-6">
+        <h1>Coffee Summary</h1>
+        <Button
+          label="New Brew"
+          icon="pi pi-plus"
+          class="p-button-primary"
+          @click="$router.push('/journal')"
+        />
+      </header>
 
-    <CoffeeSummaryCard
-      class="mb-8"
-      :totalBeans="totalBeans"
-      :totalBrews="totalBrews"
-      :topRatedBean="topRatedBean"
-      :favoriteMethod="favoriteMethod"
-    />
+      <CoffeeSummaryCard
+        :totalBeans="totalBeans"
+        :totalBrews="totalBrews"
+        :topRatedBean="topRatedBean"
+        :favoriteMethod="favoriteMethod"
+      />
+    </section>
 
     <!-- Recent Brews Section -->
-    <div class="flex justify-between items-center mb-6">
-      <h1>Recent Brews</h1>
-      <Button
-        label="See all brews"
-        icon="pi pi-arrow-right"
-        class="p-button-outlined"
-        @click="$router.push('/journal')"
-      />
-    </div>
+    <section class="mb-8">
+      <header class="flex justify-between items-center mb-6">
+        <h2>Recent Brews</h2>
+        <Button
+          label="See all brews"
+          icon="pi pi-arrow-right"
+          class="p-button-outlined"
+          @click="$router.push('/journal')"
+        />
+      </header>
 
-    <MyCard class="mb-8">
-      <div v-if="recentBrews.length > 0" class="space-y-4 divide-y divide-slate-200">
-        <RecentBrewCard v-for="brew in recentBrews" :key="brew.id" :brew="brew" />
-      </div>
-      <div v-else class="text-center py-8 text-slate-500">
-        <i class="pi pi-filter-slash text-3xl mb-2"></i>
-        <p>No brews recorded yet</p>
-        <NuxtLink to="/journal" class="inline-block mt-2 text-coffee-600 hover:text-coffee-700">
-          Add your first brew
-        </NuxtLink>
-      </div>
-    </MyCard>
+      <MyCard class="mb-8">
+        <div v-if="recentBrews.length > 0" class="space-y-4 divide-y divide-slate-200">
+          <RecentBrewCard v-for="brew in recentBrews" :key="brew.id" :brew="brew" />
+        </div>
+        <div v-else class="text-center py-8 text-slate-500">
+          <i class="pi pi-filter-slash text-3xl mb-2"></i>
+          <p>No brews recorded yet</p>
+          <NuxtLink to="/journal" class="inline-block mt-2 text-coffee-600 hover:text-coffee-700">
+            Add your first brew
+          </NuxtLink>
+        </div>
+      </MyCard>
+    </section>
 
     <!-- Flavor Profile Distribution Section -->
-    <div class="flex justify-between items-center mb-6">
-      <h1>Flavor Profile Distribution</h1>
-    </div>
+    <section class="mb-8">
+      <header class="flex justify-between items-center mb-6">
+        <h2>Flavor Profile Distribution</h2>
+      </header>
 
-    <MyCard class="mb-8">
-      <div v-if="flavorData.labels.length" class="h-80 w-full flex justify-center items-center">
-        <div class="w-full max-w-md">
-          <Chart type="radar" :data="flavorData" :options="flavorOptions" class="w-full h-full" />
+      <MyCard>
+        <div v-if="flavorData.labels.length" class="h-80 w-full flex justify-center items-center">
+          <div class="w-full max-w-md">
+            <Chart type="radar" :data="flavorData" :options="flavorOptions" class="w-full h-full" />
+          </div>
         </div>
-      </div>
-      <div v-else class="text-center py-8 text-slate-500">
-        <p>Add more beans with flavor profiles to see your taste preferences</p>
-      </div>
-    </MyCard>
+        <div v-else class="text-center py-8 text-slate-500">
+          <p>Add more beans with flavor profiles to see your taste preferences</p>
+        </div>
+      </MyCard>
+    </section>
 
     <!-- Rating Trends Section -->
-    <div class="flex justify-between items-center mb-6">
-      <h1>Rating Trends</h1>
-    </div>
+    <section class="mb-8">
+      <header class="flex justify-between items-center mb-6">
+        <h2>Rating Trends</h2>
+      </header>
 
-    <MyCard class="mb-8">
-      <div v-if="ratingData.labels.length" class="h-60 w-full">
-        <Chart type="line" :data="ratingData" :options="ratingOptions" class="w-full h-full" />
-      </div>
-      <div v-else class="text-center py-8 text-slate-500">
-        <p>Add more brews to see your rating trends over time</p>
-      </div>
-    </MyCard>
+      <MyCard>
+        <div v-if="ratingData.labels.length" class="h-60 w-full">
+          <Chart type="line" :data="ratingData" :options="ratingOptions" class="w-full h-full" />
+        </div>
+        <div v-else class="text-center py-8 text-slate-500">
+          <p>Add more brews to see your rating trends over time</p>
+        </div>
+      </MyCard>
+    </section>
 
     <!-- Method Distribution Section -->
-    <div class="flex justify-between items-center mb-6">
-      <h1>Method Distribution</h1>
-    </div>
+    <section>
+      <header class="flex justify-between items-center mb-6">
+        <h2>Method Distribution</h2>
+      </header>
 
-    <MyCard>
-      <div v-if="methodData.labels.length" class="h-60 w-full flex justify-center items-center">
-        <Chart type="doughnut" :data="methodData" :options="methodOptions" class="w-full h-full" />
-      </div>
-      <div v-else class="text-center py-8 text-slate-500">
-        <p>Add more brews to see your brewing method distribution</p>
-      </div>
-    </MyCard>
+      <MyCard>
+        <div v-if="methodData.labels.length" class="h-60 w-full flex justify-center items-center">
+          <Chart type="doughnut" :data="methodData" :options="methodOptions" class="w-full h-full" />
+        </div>
+        <div v-else class="text-center py-8 text-slate-500">
+          <p>Add more brews to see your brewing method distribution</p>
+        </div>
+      </MyCard>
+    </section>
   </div>
 </template>
 
