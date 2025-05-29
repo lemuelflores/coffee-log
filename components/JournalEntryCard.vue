@@ -64,23 +64,28 @@
     </div>
 
     <!-- Line 4: Flavor Notes -->
-    <div v-if="props.brew.tastingNotes && props.brew.tastingNotes.trim() !== ''" class="text-xs italic text-surface-600 dark:text-surface-400 bg-surface-50 dark:bg-surface-800 p-2 rounded-md">
-      {{ props.brew.tastingNotes.substring(0, 70) }}{{ props.brew.tastingNotes.length > 70 ? '...' : '' }}
+    <div v-if="props.brew.notes && props.brew.notes.trim() !== ''" class="text-xs italic text-surface-600 dark:text-surface-400 bg-surface-50 dark:bg-surface-800 p-2 rounded-md">
+      {{ props.brew.notes.substring(0, 70) }}{{ props.brew.notes.length > 70 ? '...' : '' }}
     </div>
   </MyCard>
 </template>
 
-<script setup>
-const props = defineProps({
-  brew: {
-    type: Object,
-    required: true,
-  },
-});
+<script lang="ts" setup>
+import type Menu from "primevue/menu";
+import type { Brew } from "~/composables/useStorage";
 
-const emit = defineEmits(["edit", "delete"]);
+interface Props {
+  brew: Brew;
+}
 
-const itemMenu = ref(null);
+const props = defineProps<Props>();
+
+const emit = defineEmits<{
+  edit: [brew: Brew];
+  delete: [brew: Brew];
+}>();
+
+const itemMenu = ref<InstanceType<typeof Menu> | null>(null);
 
 const menuItems = computed(() => [
   {
@@ -95,7 +100,7 @@ const menuItems = computed(() => [
   },
 ]);
 
-function toggleItemMenu(event) {
+function toggleItemMenu(event: Event) {
   if (itemMenu.value) {
     itemMenu.value.toggle(event);
   }
@@ -105,49 +110,45 @@ const beanStore = useBeanStore();
 const brewMethodStore = useBrewMethodStore();
 const grinderStore = useGrinderStore();
 
-function formatShortDate(date) {
-  if (!date) return "";
+function formatShortDate(date: string | Date): string {
   return new Date(date).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
   });
 }
 
-function formatTimePart(date) {
-  if (!date) return "";
+function formatTimePart(date: string | Date): string {
   return new Date(date).toLocaleTimeString(undefined, {
     hour: "2-digit",
     minute: "2-digit",
   });
 }
 
-function formatTime(seconds) {
-  if (seconds === undefined || seconds === null) return "0:00m";
+function formatTime(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins}:${secs.toString().padStart(2, "0")}m`;
 }
 
-function formatBloomTime(seconds) {
-  if (seconds === undefined || seconds === null) return "0:00s";
+function formatBloomTime(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins}:${secs.toString().padStart(2, "0")}s`;
 }
 
-const getBeanName = (beanId) => {
+const getBeanName = (beanId: number | undefined): string => {
   if (!beanId) return "Unknown Bean";
   const bean = beanStore.beans.find((b) => b.id === beanId);
   return bean ? bean.name : "Unknown Bean";
 };
 
-const getMethodName = (methodId) => {
+const getMethodName = (methodId: number | undefined): string => {
   if (!methodId) return "Unknown Method";
   const method = brewMethodStore.brewMethods.find((m) => m.id === methodId);
   return method ? method.name : "Unknown Method";
 };
 
-const getGrinderName = (grinderId) => {
+const getGrinderName = (grinderId: number | undefined): string => {
   if (!grinderId) return "Unknown Grinder";
   const grinder = grinderStore.grinders.find((g) => g.id === grinderId);
   return grinder ? grinder.name : "Unknown Grinder";

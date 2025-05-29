@@ -21,7 +21,7 @@
   </header>
 </template>
 
-<script setup>
+<script lang="ts" setup>
 const colorMode = useColorMode();
 
 const toggleColorMode = () => {

@@ -12,7 +12,7 @@
   </div>
 </template>
 
-<script setup>
+<script lang="ts" setup>
 onMounted(async () => {
   const brewMethodStore = useBrewMethodStore();
   await brewMethodStore.fetchAll();

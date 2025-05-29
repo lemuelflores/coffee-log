@@ -16,13 +16,14 @@
   </div>
 </template>
 
-<script setup>
-const props = defineProps({
-  brew: {
-    type: Object,
-    required: true,
-  },
-});
+<script lang="ts" setup>
+import type { Brew } from "~/composables/useStorage";
+
+interface Props {
+  brew: Brew;
+}
+
+const props = defineProps<Props>();
 
 const beanStore = useBeanStore();
 const brewMethodStore = useBrewMethodStore();
@@ -39,7 +40,7 @@ const brewMethodName = computed(() => {
   return method ? method.name : "Unknown Method";
 });
 
-function formatDate(dateString) {
+function formatDate(dateString: string | Date): string {
   return new Date(dateString).toLocaleDateString();
 }
 </script>
