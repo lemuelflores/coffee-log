@@ -190,6 +190,35 @@
       <label>Rating (Optional)</label>
       <Rating v-model="ratingValue" :cancel="false" />
     </FormField>
+
+    <!-- Flavor Profile Section -->
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-800 border-b pb-2">
+        Flavor Profile (Optional)
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField>
+          <label>Sweetness</label>
+          <Rating v-model="sweetnessValue" :cancel="false" />
+        </FormField>
+
+        <FormField>
+          <label>Bitterness</label>
+          <Rating v-model="bitternessValue" :cancel="false" />
+        </FormField>
+
+        <FormField>
+          <label>Acidity</label>
+          <Rating v-model="acidityValue" :cancel="false" />
+        </FormField>
+
+        <FormField>
+          <label>Body</label>
+          <Rating v-model="bodyValue" :cancel="false" />
+        </FormField>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -217,6 +246,10 @@ const props = withDefaults(defineProps<Props>(), {
     bloomTime: null,
     notes: "",
     rating: null,
+    sweetness: null,
+    bitterness: null,
+    acidity: null,
+    body: null,
   }),
 });
 
@@ -231,6 +264,35 @@ const ratingValue = computed({
   get: () => brew.rating || undefined,
   set: (value) => {
     brew.rating = value || null;
+  },
+});
+
+// Handle flavor profile ratings
+const sweetnessValue = computed({
+  get: () => brew.sweetness || undefined,
+  set: (value) => {
+    brew.sweetness = value || null;
+  },
+});
+
+const bitternessValue = computed({
+  get: () => brew.bitterness || undefined,
+  set: (value) => {
+    brew.bitterness = value || null;
+  },
+});
+
+const acidityValue = computed({
+  get: () => brew.acidity || undefined,
+  set: (value) => {
+    brew.acidity = value || null;
+  },
+});
+
+const bodyValue = computed({
+  get: () => brew.body || undefined,
+  set: (value) => {
+    brew.body = value || null;
   },
 });
 

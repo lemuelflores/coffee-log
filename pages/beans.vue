@@ -34,6 +34,7 @@
         :bean="bean"
         @edit-bean="openDialog"
         @delete-bean="confirmDelete"
+        @view-brews="openBrewsDialog"
       />
     </div>
 
@@ -55,6 +56,11 @@
         />
       </template>
     </CrudDialog>
+
+    <BeanBrewsDialog
+      v-model:visible="showBrewsDialog"
+      :bean="selectedBean"
+    />
   </div>
 </template>
 
@@ -67,7 +73,9 @@ const confirm = useConfirm();
 const loading = ref(false);
 const formLoading = ref(false);
 const showDialog = ref(false);
+const showBrewsDialog = ref(false);
 const editingBean = ref<Bean | null>(null);
+const selectedBean = ref<Bean | null>(null);
 const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 
 const beans = computed(() => beanStore.beans);
@@ -135,5 +143,10 @@ function confirmDelete(bean: Bean) {
     },
     reject: () => {},
   });
+}
+
+function openBrewsDialog(bean: Bean) {
+  selectedBean.value = bean;
+  showBrewsDialog.value = true;
 }
 </script>

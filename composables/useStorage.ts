@@ -9,13 +9,13 @@ class CoffeeJournalDB extends Dexie {
   constructor() {
     super("CoffeeJournalDB");
 
-    this.version(4).stores({
+    this.version(5).stores({
       beans:
         "++id, name, roaster, origin, process, roastDate, roastLevel, flavor",
       grinders: "++id, name, brand, type, burr",
       brewMethods: "++id, name, description",
       brews:
-        "++id, date, beanId, methodId, dose, yield, time, grinderId, grindSetting, temperature, bloomTime, notes, rating", // Updated schema
+        "++id, date, beanId, methodId, dose, yield, time, grinderId, grindSetting, temperature, bloomTime, notes, rating, sweetness, bitterness, acidity, body",
     });
 
     this.beans = this.table("beans");
@@ -68,6 +68,12 @@ export interface Brew {
   bloomTime?: number; // Optional: bloom/pre-infusion time
   notes?: string; // Optional: notes
   rating?: number; // Optional: ratings
+
+  // New flavor profile fields
+  sweetness?: number; // Optional: sweetness level
+  bitterness?: number; // Optional: bitterness level
+  acidity?: number; // Optional: acidity level
+  body?: number; // Optional: body level
 }
 
 export const useBeanStore = defineStore("beans", {

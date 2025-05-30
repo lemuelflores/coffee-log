@@ -75,11 +75,17 @@ const emit = defineEmits([
   "delete-bean",
   "toggle-favorite",
   "set-rating",
+  "view-brews",
 ]);
 
 const itemMenu = ref(null);
 
 const menuItems = computed(() => [
+  {
+    label: "View Brews",
+    icon: "pi pi-list",
+    command: () => emit("view-brews", props.bean),
+  },
   {
     label: "Edit",
     icon: "pi pi-pencil",
