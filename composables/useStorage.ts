@@ -1,80 +1,32 @@
-import Dexie from "dexie";
+import { getRxDB, generateUUID, withTimestamp } from "./useRxDB";
+import type { Bean, Grinder, BrewMethod, Brew } from "~/types/index";
 
-class CoffeeJournalDB extends Dexie {
-  beans: Dexie.Table<Bean, number>;
-  grinders: Dexie.Table<Grinder, number>;
-  brewMethods: Dexie.Table<BrewMethod, number>;
-  brews: Dexie.Table<Brew, number>;
+/**
+ * Coffee Journal Pinia Stores with RxDB
+ *
+ * Replaces Dexie with RxDB for local storage with optional cloud sync.
+ * All IDs are now strings (UUIDs) instead of numbers.
+ * All entities have updatedAt and deleted fields for replication.
+ *
+ * Key changes from Dexie version:
+ * - ID type: number → string (UUID)
+ * - Added updatedAt timestamp for conflict resolution
+ * - Added deleted flag for soft-delete support
+ * - Uses RxDB collections instead of Dexie tables
+ */
 
-  constructor() {
-    super("CoffeeJournalDB");
-
-    this.version(5).stores({
-      beans:
-        "++id, name, roaster, origin, process, roastDate, roastLevel, flavor",
-      grinders: "++id, name, brand, type, burr",
-      brewMethods: "++id, name, description",
-      brews:
-        "++id, date, beanId, methodId, dose, yield, time, grinderId, grindSetting, temperature, bloomTime, notes, rating, sweetness, bitterness, acidity, body",
-    });
-
-    this.beans = this.table("beans");
-    this.grinders = this.table("grinders");
-    this.brewMethods = this.table("brewMethods");
-    this.brews = this.table("brews");
-  }
+/**
+ * Safely extract plain data from RxDB documents.
+ * Uses JSON serialization to fully strip all internal properties,
+ * observables ($, deleted$, etc.), and Vue/RxDB proxies.
+ */
+function toPlainObject<T>(doc: any): T {
+  return JSON.parse(JSON.stringify(doc.toJSON ? doc.toJSON() : doc));
 }
 
-const db = new CoffeeJournalDB();
-
-export interface Bean {
-  id?: number;
-  name: string;
-  roaster: string | null;
-  origin: string | null;
-  process: string | null;
-  roastDate: Date | null;
-  roastLevel: string | null;
-  flavor: string | null;
-  notes?: string; // Add missing notes property
-}
-
-export interface Grinder {
-  id?: number;
-  name: string;
-  brand: string | null;
-  type: string; // e.g., "automatic", "hand grinder
-  burr: "conical" | "flat" | "blade" | "other" | string;
-}
-
-export interface BrewMethod {
-  id?: number;
-  name: string;
-  description: string | null;
-}
-
-export interface Brew {
-  id?: number;
-  date: Date; // Required: entry date/time
-  beanId: number; // Required: bean
-  methodId: number; // Required: brew method
-  dose: number; // Required: dose
-  yield: number; // Required: yield
-  time: number; // Required: brew time
-
-  grinderId?: number; // Optional: grinder
-  grindSetting?: string; // Optional: grinder setting (text input)
-  temperature?: number; // Optional: water temp
-  bloomTime?: number; // Optional: bloom/pre-infusion time
-  notes?: string; // Optional: notes
-  rating?: number; // Optional: ratings
-
-  // New flavor profile fields
-  sweetness?: number; // Optional: sweetness level
-  bitterness?: number; // Optional: bitterness level
-  acidity?: number; // Optional: acidity level
-  body?: number; // Optional: body level
-}
+// ============================================================================
+// BEAN STORE
+// ============================================================================
 
 export const useBeanStore = defineStore("beans", {
   state: () => ({
@@ -87,55 +39,89 @@ export const useBeanStore = defineStore("beans", {
     async fetchAll() {
       this.loading = true;
       try {
-        this.beans = await db.beans.toArray();
+        const db = await getRxDB();
+        const query = db.beans.find({
+          selector: {
+            _deleted: false,
+          },
+        });
+
+        const results = await query.exec();
+        this.beans = results.map((doc: any) => toPlainObject<Bean>(doc));
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
       } finally {
         this.loading = false;
       }
     },
 
-    async addBean(bean: Bean) {
+    async addBean(bean: Omit<Bean, "id" | "updatedAt" | "_deleted">) {
       try {
-        const id = await db.beans.add(bean);
+        const db = await getRxDB();
+        const newBean: Bean = {
+          ...bean,
+          id: generateUUID(),
+          updatedAt: new Date().toISOString(),
+          _deleted: false,
+        };
+
+        await db.beans.insert(newBean);
         await this.fetchAll();
-        return id;
+        return newBean.id;
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
     async updateBean(bean: Bean) {
-      if (typeof bean.id !== "number") {
-        const errMessage = "Cannot update bean without a valid ID.";
-        this.error = errMessage;
-        throw new Error(errMessage);
-      }
       try {
-        await db.beans.update(bean.id, bean);
+        const db = await getRxDB();
+        // Extract only schema properties to prevent RxDB internal properties
+        // (like deleted$, $, etc.) from being passed to upsert
+        const updatedBean = {
+          id: bean.id,
+          name: bean.name,
+          roaster: bean.roaster,
+          origin: bean.origin,
+          process: bean.process,
+          roastDate: bean.roastDate,
+          roastLevel: bean.roastLevel,
+          flavor: bean.flavor,
+          notes: bean.notes,
+          _deleted: bean._deleted ?? false,
+          updatedAt: new Date().toISOString(),
+        };
+
+        await db.beans.upsert(updatedBean);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
-    async deleteBean(id: number) {
+    async deleteBean(id: string) {
       try {
-        await db.beans.delete(id);
+        const db = await getRxDB();
+        // Soft delete for replication support
+        await db.beans.upsert({
+          id,
+          _deleted: true,
+          updatedAt: new Date().toISOString(),
+        } as Bean);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
   },
 });
+
+// ============================================================================
+// GRINDER STORE
+// ============================================================================
 
 export const useGrinderStore = defineStore("grinders", {
   state: () => ({
@@ -148,55 +134,84 @@ export const useGrinderStore = defineStore("grinders", {
     async fetchAll() {
       this.loading = true;
       try {
-        this.grinders = await db.grinders.toArray();
+        const db = await getRxDB();
+        const query = db.grinders.find({
+          selector: {
+            _deleted: false,
+          },
+        });
+
+        const results = await query.exec();
+        this.grinders = results.map((doc: any) => toPlainObject<Grinder>(doc));
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
       } finally {
         this.loading = false;
       }
     },
 
-    async addGrinder(grinder: Grinder) {
+    async addGrinder(grinder: Omit<Grinder, "id" | "updatedAt" | "_deleted">) {
       try {
-        const id = await db.grinders.add(grinder);
+        const db = await getRxDB();
+        const newGrinder: Grinder = {
+          ...grinder,
+          id: generateUUID(),
+          updatedAt: new Date().toISOString(),
+          _deleted: false,
+        };
+
+        await db.grinders.insert(newGrinder);
         await this.fetchAll();
-        return id;
+        return newGrinder.id;
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
     async updateGrinder(grinder: Grinder) {
-      if (typeof grinder.id !== "number") {
-        const errMessage = "Cannot update grinder without a valid ID.";
-        this.error = errMessage;
-        throw new Error(errMessage);
-      }
       try {
-        await db.grinders.update(grinder.id, grinder);
+        const db = await getRxDB();
+        // Extract only schema properties to prevent RxDB internal properties
+        const updatedGrinder = {
+          id: grinder.id,
+          name: grinder.name,
+          brand: grinder.brand,
+          type: grinder.type,
+          burr: grinder.burr,
+          _deleted: grinder._deleted ?? false,
+          updatedAt: new Date().toISOString(),
+        };
+
+        await db.grinders.upsert(updatedGrinder);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
-    async deleteGrinder(id: number) {
+    async deleteGrinder(id: string) {
       try {
-        await db.grinders.delete(id);
+        const db = await getRxDB();
+        // Soft delete for replication support
+        await db.grinders.upsert({
+          id,
+          _deleted: true,
+          updatedAt: new Date().toISOString(),
+        } as Grinder);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
   },
 });
+
+// ============================================================================
+// BREW METHOD STORE
+// ============================================================================
 
 export const useBrewMethodStore = defineStore("brewMethods", {
   state: () => ({
@@ -209,15 +224,34 @@ export const useBrewMethodStore = defineStore("brewMethods", {
     async fetchAll() {
       this.loading = true;
       try {
-        this.brewMethods = await db.brewMethods.toArray();
+        const db = await getRxDB();
 
-        // Seed with default methods if empty
-        if (this.brewMethods.length === 0) {
+        // Check if seeding is needed by querying the database directly
+        // This prevents race conditions when multiple components call fetchAll concurrently
+        const existingCount = await db.brew_methods
+          .find({
+            selector: {
+              _deleted: false,
+            },
+          })
+          .exec();
+
+        // Seed with default methods if collection is empty
+        if (existingCount.length === 0) {
           await this.seedDefaultMethods();
-          this.brewMethods = await db.brewMethods.toArray();
         }
+
+        const query = db.brew_methods.find({
+          selector: {
+            _deleted: false,
+          },
+        });
+
+        const results = await query.exec();
+        this.brewMethods = results.map((doc: any) =>
+          toPlainObject<BrewMethod>(doc),
+        );
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
       } finally {
         this.loading = false;
@@ -225,75 +259,121 @@ export const useBrewMethodStore = defineStore("brewMethods", {
     },
 
     async seedDefaultMethods() {
-      const defaults: Omit<BrewMethod, "id">[] = [
+      const db = await getRxDB();
+      const defaults: Omit<BrewMethod, "id" | "updatedAt" | "_deleted">[] = [
         {
           name: "Pour Over",
           description: "Drip brewing method with manual pouring",
+          isDefault: true,
         },
         {
           name: "Espresso",
           description: "Pressurized extraction brewing method",
+          isDefault: true,
         },
         {
           name: "French Press",
           description: "Immersion brewing method with plunger filter",
+          isDefault: true,
         },
         {
           name: "AeroPress",
           description: "Pressure and immersion hybrid method",
+          isDefault: true,
         },
         {
           name: "Cold Brew",
           description: "Long extraction at cold temperature",
+          isDefault: true,
         },
       ];
 
       for (const method of defaults) {
-        await db.brewMethods.add(method as BrewMethod);
+        // Check if a method with this name already exists to prevent duplicates
+        const existing = await db.brew_methods
+          .findOne({
+            selector: {
+              name: method.name,
+              _deleted: false,
+            },
+          })
+          .exec();
+
+        // Only insert if not already exists
+        if (!existing) {
+          await db.brew_methods.insert({
+            ...method,
+            id: generateUUID(),
+            updatedAt: new Date().toISOString(),
+            _deleted: false,
+          });
+        }
       }
     },
 
-    async addBrewMethod(method: Omit<BrewMethod, "id">) {
+    async addBrewMethod(
+      method: Omit<BrewMethod, "id" | "updatedAt" | "_deleted">,
+    ) {
       try {
-        const id = await db.brewMethods.add(method as BrewMethod);
+        const db = await getRxDB();
+        const newMethod: BrewMethod = {
+          ...method,
+          id: generateUUID(),
+          updatedAt: new Date().toISOString(),
+          _deleted: false,
+        };
+
+        await db.brew_methods.insert(newMethod);
         await this.fetchAll();
-        return id;
+        return newMethod.id;
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
     async updateBrewMethod(method: BrewMethod) {
-      if (typeof method.id !== "number") {
-        // Ensure id is a number
-        const errMessage = "Cannot update method without a valid ID.";
-        this.error = errMessage;
-        throw new Error(errMessage);
-      }
       try {
-        await db.brewMethods.update(method.id, method);
+        const db = await getRxDB();
+        // Extract only schema properties to prevent RxDB internal properties
+        const updatedMethod = {
+          id: method.id,
+          name: method.name,
+          description: method.description,
+          isDefault: method.isDefault ?? false,
+          _deleted: method._deleted ?? false,
+          updatedAt: new Date().toISOString(),
+        };
+
+        await db.brew_methods.upsert(updatedMethod);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
-    async deleteBrewMethod(id: number) {
+    async deleteBrewMethod(id: string) {
       try {
-        await db.brewMethods.delete(id);
+        const db = await getRxDB();
+        // Soft delete for replication support
+        await db.brew_methods.upsert({
+          id,
+          _deleted: true,
+          updatedAt: new Date().toISOString(),
+        } as BrewMethod);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
   },
 });
+
+// ============================================================================
+// BREW STORE
+// ============================================================================
 
 export const useBrewStore = defineStore("brews", {
   state: () => ({
@@ -306,60 +386,98 @@ export const useBrewStore = defineStore("brews", {
     async fetchAll() {
       this.loading = true;
       try {
-        this.brews = await db.brews.toArray();
+        const db = await getRxDB();
+        const query = db.brews.find({
+          selector: {
+            _deleted: false,
+          },
+          sort: [{ date: "desc" } as any],
+        });
+
+        const results = await query.exec();
+        this.brews = results.map((doc: any) => toPlainObject<Brew>(doc));
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
       } finally {
         this.loading = false;
       }
     },
 
-    async fetchById(id: number) {
+    async fetchById(id: string) {
       try {
-        return await db.brews.get(id);
+        const db = await getRxDB();
+        const doc = await db.brews.findOne(id).exec();
+        return doc ? toPlainObject<Brew>(doc) : null;
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
-    async addBrew(brew: Brew) {
+    async addBrew(brew: Omit<Brew, "id" | "updatedAt" | "_deleted">) {
       try {
-        const id = await db.brews.add(brew);
+        const db = await getRxDB();
+        const newBrew: Brew = {
+          ...brew,
+          id: generateUUID(),
+          updatedAt: new Date().toISOString(),
+          _deleted: false,
+        };
+
+        await db.brews.insert(newBrew);
         await this.fetchAll();
-        return id;
+        return newBrew.id;
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
     async updateBrew(brew: Brew) {
-      if (typeof brew.id !== "number") {
-        // Ensure id is a number
-        const errMessage = "Cannot update brew without a valid ID.";
-        this.error = errMessage;
-        throw new Error(errMessage);
-      }
       try {
-        await db.brews.update(brew.id, brew);
+        const db = await getRxDB();
+        // Extract only schema properties to prevent RxDB internal properties
+        const updatedBrew = {
+          id: brew.id,
+          date: brew.date,
+          beanId: brew.beanId,
+          methodId: brew.methodId,
+          dose: brew.dose,
+          yield: brew.yield,
+          time: brew.time,
+          grinderId: brew.grinderId,
+          grindSetting: brew.grindSetting,
+          temperature: brew.temperature,
+          bloomTime: brew.bloomTime,
+          notes: brew.notes,
+          rating: brew.rating,
+          sweetness: brew.sweetness,
+          bitterness: brew.bitterness,
+          acidity: brew.acidity,
+          body: brew.body,
+          _deleted: brew._deleted ?? false,
+          updatedAt: new Date().toISOString(),
+        };
+
+        await db.brews.upsert(updatedBrew);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }
     },
 
-    async deleteBrew(id: number) {
+    async deleteBrew(id: string) {
       try {
-        await db.brews.delete(id);
+        const db = await getRxDB();
+        // Soft delete for replication support
+        await db.brews.upsert({
+          id,
+          _deleted: true,
+          updatedAt: new Date().toISOString(),
+        } as Brew);
         await this.fetchAll();
       } catch (error: unknown) {
-        // Typed error
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
       }

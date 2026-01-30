@@ -13,8 +13,28 @@
 </template>
 
 <script lang="ts" setup>
+/**
+ * App initialization
+ *
+ * On mount, this will:
+ * 1. Initialize authentication state
+ * 2. Seed default brew methods if needed
+ */
 onMounted(async () => {
-  const brewMethodStore = useBrewMethodStore();
-  await brewMethodStore.fetchAll();
+	try {
+		// Initialize authentication (checks for existing session)
+		const auth = useAuth();
+		await auth.initAuth();
+	} catch (error) {
+		console.error("Auth initialization error:", error);
+	}
+
+	try {
+		// Seed default brew methods if needed
+		const brewMethodStore = useBrewMethodStore();
+		await brewMethodStore.fetchAll();
+	} catch (error) {
+		console.error("Error initializing brew methods:", error);
+	}
 });
 </script>

@@ -1,0 +1,5 @@
+[functions.pull]
+verify_jwt = false
+
+[functions.push]
+verify_jwt = false

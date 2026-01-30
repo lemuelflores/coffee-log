@@ -4,6 +4,15 @@ import { preset } from "./preset";
 export default defineNuxtConfig({
   compatibilityDate: "2024-04-03",
   devtools: { enabled: true },
+
+  runtimeConfig: {
+    public: {
+      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL,
+      supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY,
+      googleClientId: process.env.NUXT_PUBLIC_GOOGLE_CLIENT_ID,
+    },
+  },
+
   app: {
     head: {
       title: "Coffee Journal",

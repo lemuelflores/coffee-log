@@ -146,10 +146,26 @@ const bean = reactive<FormValues<Bean>>({
 watch(
   () => props.initialBean,
   (newVal) => {
+    // Clear all existing properties first to prevent RxDB internal properties from persisting
+    Object.keys(bean).forEach((key) => delete bean[key]);
+
     if (newVal) {
+      // Then assign new values
       Object.assign(bean, newVal);
-      v$.value.$reset();
+    } else {
+      // Reset to defaults if no initialBean is provided (Add mode)
+      Object.assign(bean, {
+        name: "",
+        roaster: "",
+        origin: "",
+        process: "",
+        roastDate: null,
+        roastLevel: "",
+        flavor: "",
+        notes: "",
+      });
     }
+    v$.value.$reset();
   },
   { deep: true },
 );
@@ -183,7 +199,10 @@ async function handleSubmit() {
   const isValid = await v$.value.$validate();
 
   if (isValid) {
-    emit("submit", { ...bean });
+    // Use JSON serialization to create a completely plain object
+    // This thoroughly removes all Vue reactivity that could conflict with RxDB
+    const plainBean = JSON.parse(JSON.stringify(bean));
+    emit("submit", plainBean);
   }
 }
 

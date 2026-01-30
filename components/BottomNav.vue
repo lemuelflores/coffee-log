@@ -63,6 +63,12 @@ const navItems = [
     path: "/journal",
     icon: "pi pi-book",
   },
+  {
+    name: "Settings",
+    shortName: "Settings",
+    path: "/settings",
+    icon: "pi pi-sliders-h",
+  },
 ];
 </script>
 

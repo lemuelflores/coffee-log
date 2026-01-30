@@ -88,10 +88,20 @@ onMounted(async () => {
 
 function openDialog(bean: Bean | null = null) {
   if (bean?.id) {
-    editingBean.value = { ...bean };
-    if (editingBean.value?.roastDate) {
-      editingBean.value.roastDate = new Date(editingBean.value.roastDate);
-    }
+    // Manually copy properties to avoid RxDB internal properties like deleted$
+    editingBean.value = {
+      id: bean.id,
+      name: bean.name,
+      roaster: bean.roaster,
+      origin: bean.origin,
+      process: bean.process,
+      roastDate: bean.roastDate ? new Date(bean.roastDate) : null,
+      roastLevel: bean.roastLevel,
+      flavor: bean.flavor,
+      notes: bean.notes,
+      updatedAt: bean.updatedAt,
+      _deleted: bean._deleted,
+    };
   } else {
     editingBean.value = null;
   }
@@ -115,8 +125,18 @@ async function handleFormSubmit(bean: Bean) {
     if (bean.id) {
       await beanStore.updateBean(bean);
     } else {
-      const { id, ...newBeanData } = bean;
-      await beanStore.addBean(newBeanData as Omit<Bean, "id">);
+      // Clean the object to ensure no RxDB internal properties or ID are passed
+      const newBeanData = {
+        name: bean.name,
+        roaster: bean.roaster,
+        origin: bean.origin,
+        process: bean.process,
+        roastDate: bean.roastDate,
+        roastLevel: bean.roastLevel,
+        flavor: bean.flavor,
+        notes: bean.notes,
+      };
+      await beanStore.addBean(newBeanData);
     }
     closeDialog();
   } catch (error) {
