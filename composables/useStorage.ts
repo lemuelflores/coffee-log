@@ -232,6 +232,53 @@ function markAsSeeded() {
   }
 }
 
+// Hardcoded UUIDs for default brew methods
+// These ensure the same method has the same UUID on all devices
+const DEFAULT_METHOD_UUIDS: Record<string, string> = {
+  "Pour Over": "00000000-0000-4000-8000-000000000001",
+  "Espresso": "00000000-0000-4000-8000-000000000002",
+  "French Press": "00000000-0000-4000-8000-000000000003",
+  "AeroPress": "00000000-0000-4000-8000-000000000004",
+  "Cold Brew": "00000000-0000-4000-8000-000000000005",
+};
+
+function getDefaultMethodUUID(methodName: string): string {
+  return DEFAULT_METHOD_UUIDS[methodName];
+}
+
+/**
+ * Check if replication is currently active for brew_methods.
+ * Returns true if sync is running and has not been stopped.
+ */
+function isSyncActive(): boolean {
+  try {
+    // Dynamic import to avoid circular dependencies
+    const replicationModule = require("./useReplication");
+    const states = replicationModule.getReplicationStates();
+    const brewMethodsState = states.brew_methods;
+    return brewMethodsState?.isStopped() === false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Wait for the initial sync pull to complete before proceeding.
+ * This helps avoid race conditions between seeding and sync.
+ */
+async function waitForInitialSync(): Promise<void> {
+  const maxWait = 5000; // 5 seconds max
+  const startTime = Date.now();
+
+  while (isSyncActive()) {
+    if (Date.now() - startTime > maxWait) {
+      console.warn("Sync wait timeout, proceeding with seeding check");
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
 export const useBrewMethodStore = defineStore("brewMethods", {
   state: () => ({
     brewMethods: [] as BrewMethod[],
@@ -248,6 +295,11 @@ export const useBrewMethodStore = defineStore("brewMethods", {
         // Wait for any ongoing seeding to complete
         if (seedingPromise) {
           await seedingPromise;
+        }
+
+        // If sync is active, wait for initial pull to complete before checking if we need to seed
+        if (isSyncActive()) {
+          await waitForInitialSync();
         }
 
         const query = db.brew_methods.find({
@@ -328,12 +380,13 @@ export const useBrewMethodStore = defineStore("brewMethods", {
           existingDocs.map((doc: any) => doc.name),
         );
 
-        // Only insert methods that don't exist
+        // Only insert methods that don't exist, using HARDCODED IDs
+        // This ensures the same method has the same UUID on all devices
         const toInsert = defaults
           .filter((method) => !existingNames.has(method.name))
           .map((method) => ({
             ...method,
-            id: generateUUID(),
+            id: getDefaultMethodUUID(method.name),
             updatedAt: new Date().toISOString(),
             _deleted: false,
           }));
