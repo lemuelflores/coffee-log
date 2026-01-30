@@ -213,6 +213,25 @@ export const useGrinderStore = defineStore("grinders", {
 // BREW METHOD STORE
 // ============================================================================
 
+const HAS_SEEDed_KEY = "coffee-log:brew-methods-seeded";
+
+// Seeding mutex to prevent race conditions
+let isSeeding = false;
+let seedingPromise: Promise<void> | null = null;
+
+function hasSeededBefore(): boolean {
+  if (import.meta.client) {
+    return localStorage.getItem(HAS_SEEDed_KEY) === "true";
+  }
+  return false;
+}
+
+function markAsSeeded() {
+  if (import.meta.client) {
+    localStorage.setItem(HAS_SEEDed_KEY, "true");
+  }
+}
+
 export const useBrewMethodStore = defineStore("brewMethods", {
   state: () => ({
     brewMethods: [] as BrewMethod[],
@@ -226,19 +245,9 @@ export const useBrewMethodStore = defineStore("brewMethods", {
       try {
         const db = await getRxDB();
 
-        // Check if seeding is needed by querying the database directly
-        // This prevents race conditions when multiple components call fetchAll concurrently
-        const existingCount = await db.brew_methods
-          .find({
-            selector: {
-              _deleted: false,
-            },
-          })
-          .exec();
-
-        // Seed with default methods if collection is empty
-        if (existingCount.length === 0) {
-          await this.seedDefaultMethods();
+        // Wait for any ongoing seeding to complete
+        if (seedingPromise) {
+          await seedingPromise;
         }
 
         const query = db.brew_methods.find({
@@ -248,9 +257,23 @@ export const useBrewMethodStore = defineStore("brewMethods", {
         });
 
         const results = await query.exec();
-        this.brewMethods = results.map((doc: any) =>
-          toPlainObject<BrewMethod>(doc),
-        );
+
+        // Only seed on first run ever: DB is empty AND we've never seeded before
+        if (results.length === 0 && !hasSeededBefore() && !isSeeding) {
+          seedingPromise = this.seedDefaultMethods();
+          await seedingPromise;
+          seedingPromise = null;
+
+          // Fetch again after seeding to get the seeded data
+          const seededResults = await query.exec();
+          this.brewMethods = seededResults.map((doc: any) =>
+            toPlainObject<BrewMethod>(doc),
+          );
+        } else {
+          this.brewMethods = results.map((doc: any) =>
+            toPlainObject<BrewMethod>(doc),
+          );
+        }
       } catch (error: unknown) {
         this.error = error instanceof Error ? error.message : String(error);
       } finally {
@@ -259,55 +282,69 @@ export const useBrewMethodStore = defineStore("brewMethods", {
     },
 
     async seedDefaultMethods() {
-      const db = await getRxDB();
-      const defaults: Omit<BrewMethod, "id" | "updatedAt" | "_deleted">[] = [
-        {
-          name: "Pour Over",
-          description: "Drip brewing method with manual pouring",
-          isDefault: true,
-        },
-        {
-          name: "Espresso",
-          description: "Pressurized extraction brewing method",
-          isDefault: true,
-        },
-        {
-          name: "French Press",
-          description: "Immersion brewing method with plunger filter",
-          isDefault: true,
-        },
-        {
-          name: "AeroPress",
-          description: "Pressure and immersion hybrid method",
-          isDefault: true,
-        },
-        {
-          name: "Cold Brew",
-          description: "Long extraction at cold temperature",
-          isDefault: true,
-        },
-      ];
+      isSeeding = true;
+      try {
+        const db = await getRxDB();
+        const defaults: Omit<BrewMethod, "id" | "updatedAt" | "_deleted">[] = [
+          {
+            name: "Pour Over",
+            description: "Drip brewing method with manual pouring",
+            isDefault: true,
+          },
+          {
+            name: "Espresso",
+            description: "Pressurized extraction brewing method",
+            isDefault: true,
+          },
+          {
+            name: "French Press",
+            description: "Immersion brewing method with plunger filter",
+            isDefault: true,
+          },
+          {
+            name: "AeroPress",
+            description: "Pressure and immersion hybrid method",
+            isDefault: true,
+          },
+          {
+            name: "Cold Brew",
+            description: "Long extraction at cold temperature",
+            isDefault: true,
+          },
+        ];
 
-      for (const method of defaults) {
-        // Check if a method with this name already exists to prevent duplicates
-        const existing = await db.brew_methods
-          .findOne({
+        // Use bulk insert with error handling for atomicity
+        // Check which default methods are missing
+        const existingDocs = await db.brew_methods
+          .find({
             selector: {
-              name: method.name,
+              name: { $in: defaults.map((m) => m.name) },
               _deleted: false,
             },
           })
           .exec();
 
-        // Only insert if not already exists
-        if (!existing) {
-          await db.brew_methods.insert({
+        const existingNames = new Set(
+          existingDocs.map((doc: any) => doc.name),
+        );
+
+        // Only insert methods that don't exist
+        const toInsert = defaults
+          .filter((method) => !existingNames.has(method.name))
+          .map((method) => ({
             ...method,
             id: generateUUID(),
             updatedAt: new Date().toISOString(),
             _deleted: false,
-          });
+          }));
+
+        if (toInsert.length > 0) {
+          await db.brew_methods.bulkInsert(toInsert);
         }
+
+        markAsSeeded();
+      } finally {
+        isSeeding = false;
       }
     },
 
