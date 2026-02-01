@@ -65,7 +65,15 @@
 
     <!-- Line 4: Flavor Notes -->
     <div v-if="props.brew.notes && props.brew.notes.trim() !== ''" class="text-xs italic text-surface-600 dark:text-surface-400 bg-surface-50 dark:bg-surface-800 p-2 rounded-md">
-      {{ props.brew.notes.substring(0, 70) }}{{ props.brew.notes.length > 70 ? '...' : '' }}
+      <span v-if="expandedNotes || props.brew.notes.length <= 70">{{ props.brew.notes }}</span>
+      <span v-else>{{ props.brew.notes.substring(0, 70) }}...</span>
+      <button
+        v-if="props.brew.notes.length > 70"
+        @click="expandedNotes = !expandedNotes"
+        class="ml-1 text-xs font-medium text-coffee-600 hover:text-coffee-700 dark:text-coffee-400 dark:hover:text-coffee-300 cursor-pointer"
+      >
+        {{ expandedNotes ? 'Show less' : 'Read more' }}
+      </button>
     </div>
   </MyCard>
 </template>
@@ -85,7 +93,12 @@ const emit = defineEmits<{
   delete: [brew: Brew];
 }>();
 
+const expandedNotes = ref(false);
 const itemMenu = ref<InstanceType<typeof Menu> | null>(null);
+
+watch(() => props.brew.id, () => {
+  expandedNotes.value = false;
+});
 
 const menuItems = computed(() => [
   {
