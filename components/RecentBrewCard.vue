@@ -41,6 +41,10 @@ const brewMethodName = computed(() => {
 });
 
 function formatDate(dateString: string | Date): string {
-  return new Date(dateString).toLocaleDateString();
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) {
+    return "Unknown date";
+  }
+  return date.toLocaleDateString();
 }
 </script>

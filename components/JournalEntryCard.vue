@@ -124,14 +124,22 @@ const brewMethodStore = useBrewMethodStore();
 const grinderStore = useGrinderStore();
 
 function formatShortDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString(undefined, {
+  const d = new Date(date);
+  if (isNaN(d.getTime())) {
+    return "Unknown";
+  }
+  return d.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
   });
 }
 
 function formatTimePart(date: string | Date): string {
-  return new Date(date).toLocaleTimeString(undefined, {
+  const d = new Date(date);
+  if (isNaN(d.getTime())) {
+    return "";
+  }
+  return d.toLocaleTimeString(undefined, {
     hour: "2-digit",
     minute: "2-digit",
   });

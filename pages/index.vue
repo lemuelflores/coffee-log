@@ -179,7 +179,11 @@ const favoriteMethod = computed(() => {
 
 const recentBrews = computed(() => {
   return [...brewStore.brews]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .sort((a, b) => {
+      const dateA = new Date(a.date).getTime() || 0;
+      const dateB = new Date(b.date).getTime() || 0;
+      return dateB - dateA;
+    })
     .slice(0, 5);
 });
 

@@ -74,9 +74,11 @@ const editingBrew = ref<Brew | null>(null);
 const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 
 const brews = computed(() => {
-  return [...brewStore.brews].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
+  return [...brewStore.brews].sort((a, b) => {
+    const dateA = new Date(a.date).getTime() || 0;
+    const dateB = new Date(b.date).getTime() || 0;
+    return dateB - dateA;
+  });
 });
 
 onMounted(async () => {
@@ -97,7 +99,10 @@ function openDialog(brew: Brew | null = null) {
   if (brew?.id) {
     editingBrew.value = { ...brew };
     if (editingBrew.value) {
-      editingBrew.value.date = new Date(editingBrew.value.date);
+      const parsedDate = new Date(editingBrew.value.date);
+      if (!isNaN(parsedDate.getTime())) {
+        editingBrew.value.date = parsedDate;
+      }
     }
   } else {
     editingBrew.value = null;
