@@ -98,18 +98,43 @@
     </FormField>
 
     <FormField>
-      <FloatLabel variant="on">
-        <InputNumber
-          id="time"
-          v-model="brew.time"
-          class="w-full"
-          :min="1"
-          :step="1"
-          :class="{ 'p-invalid': v$.time.$error }"
-        />
-        <label for="time">Brew Time (sec)</label>
-      </FloatLabel>
-      <Message v-if="v$.time.$error" severity="error" size="small" variant="simple">
+      <label class="block mb-2">Brew Time</label>
+      <div class="grid grid-cols-2 gap-4">
+        <!-- Minutes Input -->
+        <div>
+          <FloatLabel variant="on">
+            <InputNumber
+              id="time-minutes"
+              v-model="timeMinutes"
+              class="w-full"
+              :min="0"
+              :max="59"
+              :step="1"
+              :class="{ 'p-invalid': v$.time.$error }"
+              showButtons
+            />
+            <label for="time-minutes">Minutes</label>
+          </FloatLabel>
+        </div>
+
+        <!-- Seconds Input -->
+        <div>
+          <FloatLabel variant="on">
+            <InputNumber
+              id="time-seconds"
+              v-model="timeSeconds"
+              class="w-full"
+              :min="0"
+              :max="59"
+              :step="1"
+              :class="{ 'p-invalid': v$.time.$error }"
+              showButtons
+            />
+            <label for="time-seconds">Seconds</label>
+          </FloatLabel>
+        </div>
+      </div>
+      <Message v-if="v$.time.$error" severity="error" size="small" variant="simple" class="mt-2">
         {{ v$.time.$errors[0].$message }}
       </Message>
     </FormField>
@@ -293,6 +318,32 @@ const bodyValue = computed({
   get: () => brew.body || undefined,
   set: (value) => {
     brew.body = value || null;
+  },
+});
+
+// Computed properties for time input (minutes/seconds)
+const timeMinutes = computed({
+  get: () => {
+    if (brew.time === null || brew.time === undefined) return null;
+    return Math.floor(brew.time / 60);
+  },
+  set: (value) => {
+    const seconds = timeSeconds.value || 0;
+    const newTime = (value || 0) * 60 + seconds;
+    brew.time = newTime === 0 ? null : newTime;
+  },
+});
+
+const timeSeconds = computed({
+  get: () => {
+    if (brew.time === null || brew.time === undefined) return null;
+    return brew.time % 60;
+  },
+  set: (value) => {
+    const minutes = timeMinutes.value || 0;
+    const seconds = value || 0;
+    const newTime = minutes * 60 + seconds;
+    brew.time = newTime === 0 ? null : newTime;
   },
 });
 
