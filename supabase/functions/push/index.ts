@@ -31,39 +31,71 @@ function getAuthToken(req: Request) {
   return token;
 }
 
-// Convert camelCase to snake_case
-function toSnakeCase(obj: any): any {
+/**
+ * Field mapping configuration for each table.
+ * Maps frontend field names to database column names.
+ */
+const FIELD_MAPPINGS: Record<string, Record<string, string>> = {
+  brews: {
+    date: "created_at",
+  },
+};
+
+// Convert camelCase to snake_case with optional field remapping
+function toSnakeCase(obj: any, table: string = ""): any {
   if (obj === null || typeof obj !== "object") return obj;
 
+  if (obj instanceof Date) {
+    return obj.toISOString();
+  }
+
   if (Array.isArray(obj)) {
-    return obj.map(toSnakeCase);
+    return obj.map((item) => toSnakeCase(item, table));
   }
 
   const result: any = {};
+  const tableMappings = FIELD_MAPPINGS[table] || {};
+
   for (const [key, value] of Object.entries(obj)) {
-    const snakeKey = key.replace(
+    // Check if there's a specific mapping for this field in this table
+    const targetKey = tableMappings[key] || key;
+
+    // Convert to snake_case if the target key has uppercase letters
+    const snakeKey = targetKey.replace(
       /[A-Z]/g,
       (letter) => `_${letter.toLowerCase()}`,
     );
-    result[snakeKey] = toSnakeCase(value);
+
+    result[snakeKey] = toSnakeCase(value, table);
   }
   return result;
 }
 
-// Convert snake_case to camelCase
-function toCamelCase(obj: any): any {
+// Convert snake_case to camelCase with optional field remapping
+function toCamelCase(obj: any, table: string = ""): any {
   if (obj === null || typeof obj !== "object") return obj;
 
+  if (obj instanceof Date) {
+    return obj.toISOString();
+  }
+
   if (Array.isArray(obj)) {
-    return obj.map(toCamelCase);
+    return obj.map((item) => toCamelCase(item, table));
   }
 
   const result: any = {};
+  const tableMappings = FIELD_MAPPINGS[table] || {};
+
   for (const [key, value] of Object.entries(obj)) {
-    const camelKey = key.replace(/_([a-z])/g, (_, letter) =>
+    // Check if there's a specific mapping for this field in this table
+    const targetKey = tableMappings[key] || key;
+
+    // Convert to camelCase if the target key has underscores
+    const camelKey = targetKey.replace(/_([a-z])/g, (_, letter) =>
       letter.toUpperCase(),
     );
-    result[camelKey] = toCamelCase(value);
+
+    result[camelKey] = toCamelCase(value, table);
   }
   return result;
 }
@@ -121,7 +153,7 @@ Deno.serve(async (req) => {
       // Upsert each document
       for (const doc of documents) {
         // Convert camelCase to snake_case for database
-        const snakeDoc = toSnakeCase(doc);
+        const snakeDoc = toSnakeCase(doc, table);
 
         // Add user_id from verified JWT - ensures user can only modify their own data
         snakeDoc.user_id = userId;
@@ -165,7 +197,7 @@ Deno.serve(async (req) => {
 
         // Convert back to camelCase
         if (upsertedData.rows.length > 0) {
-          results.push(toCamelCase(upsertedData.rows[0]));
+          results.push(toCamelCase(upsertedData.rows[0], table));
         }
       }
     } finally {

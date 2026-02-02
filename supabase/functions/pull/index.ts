@@ -31,20 +31,41 @@ function getAuthToken(req: Request) {
   return token;
 }
 
-// Convert snake_case to camelCase
-function toCamelCase(obj: any): any {
+/**
+ * Field mapping configuration for each table.
+ * Maps database column names to frontend field names.
+ */
+const FIELD_MAPPINGS: Record<string, Record<string, string>> = {
+  brews: {
+    created_at: "date",
+  },
+};
+
+// Convert snake_case to camelCase with optional field remapping
+function toCamelCase(obj: any, table: string = ""): any {
   if (obj === null || typeof obj !== "object") return obj;
 
+  if (obj instanceof Date) {
+    return obj.toISOString();
+  }
+
   if (Array.isArray(obj)) {
-    return obj.map(toCamelCase);
+    return obj.map((item) => toCamelCase(item, table));
   }
 
   const result: any = {};
+  const tableMappings = FIELD_MAPPINGS[table] || {};
+
   for (const [key, value] of Object.entries(obj)) {
-    const camelKey = key.replace(/_([a-z])/g, (_, letter) =>
+    // Check if there's a specific mapping for this field in this table
+    const targetKey = tableMappings[key] || key;
+
+    // Convert to camelCase if the target key has underscores
+    const camelKey = targetKey.replace(/_([a-z])/g, (_, letter) =>
       letter.toUpperCase(),
     );
-    result[camelKey] = toCamelCase(value);
+
+    result[camelKey] = toCamelCase(value, table);
   }
   return result;
 }
@@ -107,7 +128,7 @@ Deno.serve(async (req) => {
       const result = await connection.queryObject(query, [userId]);
 
       // Convert snake_case to camelCase for the app
-      const camelCaseData = toCamelCase(result.rows);
+      const camelCaseData = toCamelCase(result.rows, table);
 
       return new Response(JSON.stringify(camelCaseData), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
