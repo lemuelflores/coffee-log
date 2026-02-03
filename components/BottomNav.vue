@@ -1,5 +1,5 @@
 <template>
-  <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-slate-200 shadow-lg dark:bg-slate-900/95 dark:border-slate-700">
+  <nav class="fixed bottom-0 left-0 right-0 z-50 glass-nav border-t border-pink-200/40 shadow-lg">
     <div class="max-w-md mx-auto flex justify-around items-center h-16 px-2 safe-area-pb">
       <NuxtLink
         v-for="item in navItems"
@@ -8,8 +8,8 @@
         class="flex flex-col items-center justify-center space-y-0.5 px-2 py-1 transition-all duration-200 rounded-xl"
         :class="[
           route.path === item.path
-            ? 'text-primary-600 dark:text-primary-400'
-            : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+            ? 'text-primary-600'
+            : 'text-slate-500 hover:text-slate-700'
         ]"
       >
         <div class="relative">

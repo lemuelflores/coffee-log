@@ -218,7 +218,7 @@
 
     <!-- Flavor Profile Section -->
     <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-800 border-b pb-2">
+      <h3 class="text-lg font-semibold text-slate-900 border-b pb-2">
         Flavor Profile (Optional)
       </h3>
 

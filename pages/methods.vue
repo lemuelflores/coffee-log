@@ -1,20 +1,41 @@
 <template>
-  <div>
+  <div class="min-h-full">
+    <!-- Header -->
     <div class="flex justify-between items-center mb-6">
-      <h1>Brewing Methods</h1>
+      <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900">
+        Brew Methods
+      </h1>
       <Button
         label="Add Method"
         icon="pi pi-plus"
-        class="p-button-primary"
+        class="p-button-primary shadow-glow text-sm"
         @click="openDialog()"
       />
     </div>
 
-    <div v-if="store.loading" class="text-center">
-      <p>Loading methods...</p>
+    <!-- Loading State -->
+    <div v-if="store.loading" class="flex justify-center items-center py-12">
+      <i class="pi pi-spin pi-spinner text-2xl text-azure-500 mr-2"></i>
+      <span class="text-slate-600">Loading methods...</span>
     </div>
 
-    <div v-else-if="store.brewMethods.length > 0" class="space-y-4">
+    <!-- Empty State -->
+    <div v-else-if="store.brewMethods.length === 0" class="glass-card rounded-2xl p-12 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-azure-100 flex items-center justify-center">
+        <i class="pi pi-filter text-3xl text-azure-500"></i>
+      </div>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2">No Brew Methods Yet</h2>
+      <p class="text-slate-600 mb-6">Add your brewing methods to track different techniques.</p>
+      <Button
+        label="Add Your First Method"
+        icon="pi pi-plus"
+        class="p-button-primary shadow-glow"
+        @click="openDialog()"
+      />
+    </div>
+
+    <!-- Method List -->
+    <div v-else class="space-y-4">
       <BrewMethodListItem
         v-for="method in store.brewMethods"
         :key="method.id"
@@ -22,10 +43,6 @@
         @edit="openDialog"
         @delete="confirmDelete"
       />
-    </div>
-    <div v-else class="text-center py-8">
-      <p class="text-gray-500">No brewing methods saved yet.</p>
-      <p class="text-sm text-gray-400 mt-1">Click "Add New Method" to get started!</p>
     </div>
 
     <CrudDialog
@@ -116,10 +133,3 @@ function confirmDelete(method: BrewMethod) {
   });
 }
 </script>
-
-<style scoped>
-.page-content {
-  max-width: 800px;
-  margin: 0 auto;
-}
-</style>

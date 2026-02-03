@@ -46,10 +46,10 @@
       <div>
         <h3 class="text-lg font-semibold mb-4">
           Brew History
-          <span class="text-sm font-normal text-surface-600">({{ filteredBrews.length }} brews)</span>
+          <span class="text-sm font-normal text-slate-600">({{ filteredBrews.length }} brews)</span>
         </h3>
 
-        <div v-if="filteredBrews.length === 0" class="text-center py-8 text-surface-500">
+        <div v-if="filteredBrews.length === 0" class="text-center py-8 text-slate-500">
           <i class="pi pi-filter-slash text-3xl mb-2"></i>
           <p>No brews found{{ selectedMethodId ? ' for the selected method' : '' }}</p>
         </div>
@@ -65,14 +65,14 @@
               <div class="flex flex-col gap-2 items-start">
                 <MyTag v-if="!selectedMethodId || selectedMethodId === 'all'">{{ getMethodName(brew.methodId) }}</MyTag>
                 <span
-                  class="text-xs text-blue-600 dark:text-blue-400 cursor-pointer hover:underline"
+                  class="text-xs text-blue-600 cursor-pointer hover:underline"
                   @click="toggleBrewDetails(brew.id!)"
                 >
                   {{ expandedBrews.has(brew.id!) ? 'Hide details' : 'Show details' }}
                 </span>
               </div>
               <div class="flex flex-col items-end gap-1">
-                <span class="text-xs text-surface-500 dark:text-surface-400">{{ formatDate(brew.date) }}</span>
+                <span class="text-xs text-slate-500">{{ formatDate(brew.date) }}</span>
                 <div class="flex flex-col items-end gap-2">
                   <Rating v-if="brew.rating" :modelValue="brew.rating" readonly :cancel="false" class="text-amber-400" />
                 </div>
@@ -80,11 +80,11 @@
             </div>
 
             <!-- Brew Details -->
-            <div v-if="expandedBrews.has(brew.id!)" class="mb-3 p-3 rounded text-sm bg-surface-800 text-surface-0 dark:bg-surface-50 dark:text-surface-900">
+            <div v-if="expandedBrews.has(brew.id!)" class="mb-3 p-3 rounded text-sm bg-slate-800 text-slate-0">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div v-if="brew.grinderId">
                   <span class="font-medium">Grinder:</span> {{ getGrinderName(brew.grinderId) }}
-                  <span v-if="brew.grindSetting" class="text-surface-500"> ({{ brew.grindSetting }})</span>
+                  <span v-if="brew.grindSetting" class="text-slate-500"> ({{ brew.grindSetting }})</span>
                 </div>
                 <div v-if="brew.temperature">
                   <span class="font-medium">Temperature:</span> {{ brew.temperature }}°C
@@ -100,25 +100,25 @@
 
             <!-- Flavor Profile for this brew -->
             <div v-if="hasBrewFlavorData(brew)" class="mt-3 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-              <div v-if="brew.sweetness" class="bg-red-50 dark:bg-red-900/20 p-2 rounded text-center">
+              <div v-if="brew.sweetness" class="bg-red-50 p-2 rounded text-center">
                 <div class="font-medium">Sweetness</div>
-                <div class="text-red-600 dark:text-red-400">{{ brew.sweetness }}/5</div>
+                <div class="text-red-600">{{ brew.sweetness }}/5</div>
               </div>
-              <div v-if="brew.bitterness" class="bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded text-center">
+              <div v-if="brew.bitterness" class="bg-yellow-50 p-2 rounded text-center">
                 <div class="font-medium">Bitterness</div>
-                <div class="text-yellow-600 dark:text-yellow-400">{{ brew.bitterness }}/5</div>
+                <div class="text-yellow-600">{{ brew.bitterness }}/5</div>
               </div>
-              <div v-if="brew.acidity" class="bg-green-50 dark:bg-green-900/20 p-2 rounded text-center">
+              <div v-if="brew.acidity" class="bg-green-50 p-2 rounded text-center">
                 <div class="font-medium">Acidity</div>
-                <div class="text-green-600 dark:text-green-400">{{ brew.acidity }}/5</div>
+                <div class="text-green-600">{{ brew.acidity }}/5</div>
               </div>
-              <div v-if="brew.body" class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded text-center">
+              <div v-if="brew.body" class="bg-blue-50 p-2 rounded text-center">
                 <div class="font-medium">Body</div>
-                <div class="text-blue-600 dark:text-blue-400">{{ brew.body }}/5</div>
+                <div class="text-blue-600">{{ brew.body }}/5</div>
               </div>
             </div>
 
-            <div v-if="brew.notes" class="mt-2 text-sm italic text-surface-600 bg-surface-50 dark:bg-surface-800 p-2 rounded">
+            <div v-if="brew.notes" class="mt-2 text-sm italic text-slate-600 bg-slate-50 p-2 rounded">
               {{ brew.notes }}
             </div>
           </div>
@@ -182,11 +182,11 @@ const radarData = computed(() => {
   if (brewsWithFlavor.length === 0) return undefined;
 
   const colors = [
-    $dt("blue.500").value,
-    $dt("green.500").value,
-    $dt("amber.500").value,
-    $dt("red.500").value,
-    $dt("purple.500").value,
+    "rgba(56, 189, 248, 1)",     // cyan
+    "rgba(74, 222, 128, 1)",     // mint
+    "rgba(167, 139, 250, 1)",    // lavender
+    "rgba(248, 113, 113, 1)",    // rose
+    "rgba(251, 207, 232, 1)",    // pink
   ];
 
   const datasets = brewsWithFlavor.map((brew, index) => ({
@@ -276,17 +276,17 @@ function getBorderColor(index: number) {
   );
 
   if (brewsWithFlavor.length === 0)
-    return "border-2 border-surface-200 dark:border-surface-700";
+    return "border-2 border-slate-200";
 
   // Check if current brew has flavor data
   const currentBrew = filteredBrews.value[index];
   if (!hasBrewFlavorData(currentBrew))
-    return "border-2 border-surface-200 dark:border-surface-700";
+    return "border-2 border-slate-200";
 
   // Find the position of this brew in the brews with flavor data
   const brewIndex = brewsWithFlavor.findIndex((b) => b.id === currentBrew.id);
   if (brewIndex === -1)
-    return "border-2 border-surface-200 dark:border-surface-700";
+    return "border-2 border-slate-200";
 
   const colorClasses = [
     "border-2 border-blue-500",

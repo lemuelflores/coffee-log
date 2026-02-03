@@ -1,6 +1,6 @@
 <template>
   <div
-    class="group relative overflow-hidden bg-surface-0 backdrop-blur-sm rounded-xl border border-surface-200 dark:border-surface-700 shadow-sm hover:shadow-md transition-all duration-300"
+    class="group relative overflow-hidden glass-card rounded-xl shadow-sm"
     :class="props.small ? 'p-3' : 'p-4 md:p-5'"
   >
     <div
@@ -9,7 +9,7 @@
     >
       <div>
         <h3
-          class="font-display font-semibold text-surface-900 dark:text-surface-800"
+          class="font-display font-semibold text-slate-900"
           :class="props.small ? 'text-base' : 'text-lg'"
         >{{ props.title }}</h3>
       </div>
@@ -21,7 +21,7 @@
 
     <div :class="props.small ? 'mt-2 text-left' : 'mt-2 text-left md:text-center'">
       <p
-        class="font-medium text-surface-700 dark:text-surface-600"
+        class="font-medium text-slate-700"
         :class="props.small ? 'text-xl' : 'text-2xl md:text-3xl'"
       >{{ props.value }}</p>
     </div>
@@ -63,9 +63,9 @@ const showTrend = computed(() => props.trendValue !== "");
 
 const trendBadgeClass = computed(() => {
   if (props.trendDirection === "up")
-    return "bg-sage-100 dark:bg-sage-800 text-sage-700 dark:text-sage-300";
+    return "bg-sage-100 text-sage-700";
   if (props.trendDirection === "down")
-    return "bg-red-100 dark:bg-red-800 text-red-700 dark:text-red-300";
-  return "bg-surface-100 dark:bg-surface-700 text-surface-600 dark:text-surface-400";
+    return "bg-red-100 text-red-700";
+  return "bg-surface-100 text-slate-600";
 });
 </script>

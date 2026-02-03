@@ -1,20 +1,41 @@
 <template>
-  <div>
+  <div class="min-h-full">
+    <!-- Header -->
     <div class="flex justify-between items-center mb-6">
-      <h1>Coffee Grinders</h1>
+      <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900">
+        Grinders
+      </h1>
       <Button
         label="Add Grinder"
         icon="pi pi-plus"
-        class="p-button-primary"
+        class="p-button-primary shadow-glow text-sm"
         @click="openDialog()"
       />
     </div>
 
-    <div v-if="store.loading" class="text-center">
-      <p>Loading grinders...</p>
+    <!-- Loading State -->
+    <div v-if="store.loading" class="flex justify-center items-center py-12">
+      <i class="pi pi-spin pi-spinner text-2xl text-azure-500 mr-2"></i>
+      <span class="text-slate-600">Loading grinders...</span>
     </div>
 
-    <div v-else-if="store.grinders.length > 0" class="space-y-4">
+    <!-- Empty State -->
+    <div v-else-if="store.grinders.length === 0" class="glass-card rounded-2xl p-12 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-azure-100 flex items-center justify-center">
+        <i class="pi pi-cog text-3xl text-azure-500"></i>
+      </div>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2">No Grinders Yet</h2>
+      <p class="text-slate-600 mb-6">Add your coffee grinders to track your equipment.</p>
+      <Button
+        label="Add Your First Grinder"
+        icon="pi pi-plus"
+        class="p-button-primary shadow-glow"
+        @click="openDialog()"
+      />
+    </div>
+
+    <!-- Grinder List -->
+    <div v-else class="max-w-5xl mx-auto space-y-3">
       <GrinderListItem
         v-for="grinder in store.grinders"
         :key="grinder.id"
@@ -22,10 +43,6 @@
         @edit="openDialog"
         @delete="confirmDelete"
       />
-    </div>
-    <div v-else class="text-center py-8">
-      <p class="text-gray-500">No grinders saved yet.</p>
-      <p class="text-sm text-gray-400 mt-1">Click "Add Grinder" to get started!</p>
     </div>
 
     <CrudDialog

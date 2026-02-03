@@ -15,7 +15,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: "Coffee Journal",
+      title: "Coffee Log",
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -33,13 +33,12 @@ export default defineNuxtConfig({
   modules: [
     "@vueuse/nuxt",
     "@primevue/nuxt-module",
-    "@nuxtjs/color-mode",
     [
       "@vite-pwa/nuxt",
       {
         manifest: {
-          name: "Coffee Journal",
-          short_name: "CoffeeJournal",
+          name: "Coffee Log",
+          short_name: "CoffeeLog",
           description: "Track your coffee brewing journey",
           theme_color: "#0ea5e9", // azure.500 from your palette
           background_color: "#fefefe", // pearl.50 from your palette
@@ -123,7 +122,7 @@ export default defineNuxtConfig({
         preset,
         options: {
           prefix: "p",
-          darkModeSelector: ".dark",
+          darkModeSelector: false,
           cssLayer: {
             name: "primevue",
             order: "theme, base, primevue",
@@ -131,9 +130,5 @@ export default defineNuxtConfig({
         },
       },
     },
-  },
-
-  colorMode: {
-    classSuffix: "",
   },
 });

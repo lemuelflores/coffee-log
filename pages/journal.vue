@@ -1,34 +1,42 @@
 <template>
-  <div>
+  <div class="min-h-full">
+    <!-- Header -->
     <div class="flex justify-between items-center mb-6">
-      <h1>Brew Journal</h1>
+      <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900">
+        Journal
+      </h1>
       <Button
         label="New Brew"
         icon="pi pi-plus"
-        class="p-button-primary"
+        class="p-button-primary shadow-glow text-sm"
         @click="openDialog()"
       />
     </div>
 
-    <div v-if="loading" class="flex justify-center items-center py-8">
-      <i class="pi pi-spin pi-spinner text-2xl text-coffee-600 mr-2"></i>
-      <span>Loading brews...</span>
+    <!-- Loading State -->
+    <div v-if="loading" class="flex justify-center items-center py-12">
+      <i class="pi pi-spin pi-spinner text-2xl text-azure-500 mr-2"></i>
+      <span class="text-slate-600">Loading brews...</span>
     </div>
 
-    <EmptyState
-      v-else-if="brews.length === 0"
-      icon="☕"
-      title="No Brews Recorded Yet"
-      description="Start recording your coffee brewing experiences."
-      :action="{
-        label: 'Record Your First Brew',
-        icon: 'pi pi-plus',
-        onClick: () => openDialog()
-      }"
-    />
+    <!-- Empty State -->
+    <div v-else-if="brews.length === 0" class="glass-card rounded-2xl p-12 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-azure-100 flex items-center justify-center">
+        <i class="pi pi-star text-3xl text-azure-500"></i>
+      </div>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2">No Brews Recorded Yet</h2>
+      <p class="text-slate-600 mb-6">Start recording your coffee brewing experiences.</p>
+      <Button
+        label="Record Your First Brew"
+        icon="pi pi-plus"
+        class="p-button-primary shadow-glow"
+        @click="openDialog()"
+      />
+    </div>
 
+    <!-- Brew List -->
     <div v-else class="space-y-4">
-      <div v-for="brew in brews" :key="`journal-${brew.id}`" class="journal-entry-item">
+      <div v-for="brew in brews" :key="`journal-${brew.id}`">
         <JournalEntryCard
           :brew="brew"
           @edit="openDialog"

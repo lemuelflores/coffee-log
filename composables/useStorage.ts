@@ -2,7 +2,7 @@ import { getRxDB, generateUUID, withTimestamp } from "./useRxDB";
 import type { Bean, Grinder, BrewMethod, Brew } from "~/types/index";
 
 /**
- * Coffee Journal Pinia Stores with RxDB
+ * Coffee Log Pinia Stores with RxDB
  *
  * Replaces Dexie with RxDB for local storage with optional cloud sync.
  * All IDs are now strings (UUIDs) instead of numbers.

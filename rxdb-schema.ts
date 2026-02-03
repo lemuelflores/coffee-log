@@ -1,5 +1,5 @@
 /**
- * RxDB JSON Schema definitions for the coffee journal
+ * RxDB JSON Schema definitions for the coffee log
  * Each schema includes:
  * - id: string UUID for primary key
  * - updatedAt: ISO timestamp for replication conflict resolution

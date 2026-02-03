@@ -1,99 +1,180 @@
 <template>
-  <div class="min-h-full">
-    <!-- Coffee Summary Section -->
-    <section class="mb-8">
-      <header class="flex justify-between items-center mb-6">
-        <h1>Coffee Summary</h1>
+  <div class="min-h-full relative overflow-hidden">
+    <!-- Hero Section: Header + Quick Stats -->
+    <section class="relative mb-8 animate-slide-up">
+      <!-- Header -->
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900">
+          Home
+        </h1>
         <Button
           label="New Brew"
           icon="pi pi-plus"
-          class="p-button-primary"
+          class="p-button-primary shadow-glow text-sm"
           @click="$router.push('/journal')"
         />
-      </header>
+      </div>
 
-      <CoffeeSummaryCard
-        :totalBeans="totalBeans"
-        :totalBrews="totalBrews"
-        :topRatedBean="topRatedBean"
-        :favoriteMethod="favoriteMethod"
-      />
+      <!-- Quick Stats - Favorites -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Favorite Bean -->
+        <div class="glass-card rounded-xl p-4">
+          <div class="flex items-center gap-3">
+            <div class="hidden md:flex w-10 h-10 rounded-lg items-center justify-center flex-shrink-0" style="background: rgba(251, 207, 232, 0.7)">
+              <i class="pi pi-heart-fill" style="color: #f472b6"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold truncate" style="color: #db2777">{{ favoriteBean || 'No data' }}</p>
+              <p class="text-xs text-slate-600">Favorite Bean</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Favorite Method -->
+        <div class="glass-card rounded-xl p-4">
+          <div class="flex items-center gap-3">
+            <div class="hidden md:flex w-10 h-10 rounded-lg items-center justify-center flex-shrink-0" style="background: rgba(186, 230, 253, 0.7)">
+              <i class="pi pi-star-fill" style="color: #38bdf8"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold truncate" style="color: #0284c7">{{ favoriteMethod || 'No data' }}</p>
+              <p class="text-xs text-slate-600">Favorite Method</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Recent Brews Section -->
-    <section class="mb-8">
-      <header class="flex justify-between items-center mb-6">
-        <h2>Recent Brews</h2>
+    <!-- Hero: Recent Brews Section -->
+    <section class="relative mb-10 animate-slide-up">
+      <div class="flex justify-between items-center mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
+            <i class="pi pi-clock text-azure-600 text-sm"></i>
+          </div>
+          <h2 class="text-xl md:text-2xl font-display font-semibold text-slate-900">
+            Recent Brews
+          </h2>
+        </div>
         <Button
-          label="See all brews"
+          label="View all"
           icon="pi pi-arrow-right"
-          class="p-button-outlined"
+          class="p-button-text text-sm"
           @click="$router.push('/journal')"
         />
-      </header>
+      </div>
 
-      <MyCard>
-        <div v-if="recentBrews.length > 0" class="divide-y -my-6">
-          <RecentBrewCard v-for="brew in recentBrews" :key="brew.id" :brew="brew" />
+      <!-- Loading State -->
+      <div v-if="loading" class="glass-card rounded-2xl p-12 text-center">
+        <i class="pi pi-spin pi-spinner text-3xl text-azure-500 mb-4"></i>
+        <p class="text-slate-600">Loading recent brews...</p>
+      </div>
+
+      <!-- Recent Brews Container -->
+      <div v-else-if="recentBrews.length > 0" class="space-y-4">
+        <RecentBrewCard
+          v-for="(brew, index) in recentBrews"
+          :key="brew.id"
+          :brew="brew"
+          :is-featured="index === 0"
+        />
+      </div>
+      <div v-else class="glass-card rounded-2xl p-12 text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-azure-100 flex items-center justify-center">
+          <i class="pi pi-star text-3xl text-azure-500"></i>
         </div>
-        <div v-else class="text-center py-8 text-slate-500">
-          <i class="pi pi-filter-slash text-3xl mb-2"></i>
-          <p>No brews recorded yet</p>
-          <NuxtLink to="/journal" class="inline-block mt-2 text-coffee-600 hover:text-coffee-700">
-            Add your first brew
-          </NuxtLink>
-        </div>
-      </MyCard>
+        <p class="text-slate-600 mb-4">Start tracking your coffee journey</p>
+        <NuxtLink
+          to="/journal"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-azure-500 to-azure-600 text-white font-medium shadow-glow hover:shadow-glow-mixed hover:from-azure-600 hover:to-azure-700 transition-all"
+        >
+          <i class="pi pi-plus"></i>
+          Add your first brew
+        </NuxtLink>
+      </div>
     </section>
 
     <!-- Flavor Profile Distribution Section -->
-    <section class="mb-8">
-      <header class="flex justify-between items-center mb-6">
-        <h2>Flavor Profile Distribution</h2>
-      </header>
+    <section class="relative mb-8 animate-slide-up animate-delay-400">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
+          <i class="pi pi-chart-pie text-azure-600 text-sm"></i>
+        </div>
+        <div>
+          <h2 class="text-xl md:text-2xl font-display font-semibold text-slate-900">
+            Flavor Profile Distribution
+          </h2>
+          <p class="text-xs text-slate-500">Your taste preferences</p>
+        </div>
+      </div>
 
-      <MyCard>
+      <div class="glass-card rounded-2xl p-6 shadow-glow">
         <div v-if="flavorData.labels.length" class="h-80 w-full flex justify-center items-center">
           <div class="w-full max-w-md">
             <Chart type="radar" :data="flavorData" :options="flavorOptions" class="w-full h-full" />
           </div>
         </div>
-        <div v-else class="text-center py-8 text-slate-500">
-          <p>Add more beans with flavor profiles to see your taste preferences</p>
+        <div v-else class="text-center py-12">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-xl bg-azure-100 flex items-center justify-center">
+            <i class="pi pi-chart-pie text-2xl text-azure-500"></i>
+          </div>
+          <p class="text-slate-600">Add more beans with flavor profiles to see your taste preferences</p>
         </div>
-      </MyCard>
+      </div>
     </section>
 
     <!-- Rating Trends Section -->
-    <section class="mb-8">
-      <header class="flex justify-between items-center mb-6">
-        <h2>Rating Trends</h2>
-      </header>
+    <section class="relative mb-8 animate-slide-up animate-delay-500">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
+          <i class="pi pi-chart-line text-azure-600 text-sm"></i>
+        </div>
+        <div>
+          <h2 class="text-xl md:text-2xl font-display font-semibold text-slate-900">
+            Rating Trends
+          </h2>
+          <p class="text-xs text-slate-500">Your brew quality over time</p>
+        </div>
+      </div>
 
-      <MyCard>
+      <div class="glass-card rounded-2xl p-6 shadow-glow">
         <div v-if="ratingData.labels.length" class="h-60 w-full">
           <Chart type="line" :data="ratingData" :options="ratingOptions" class="w-full h-full" />
         </div>
-        <div v-else class="text-center py-8 text-slate-500">
-          <p>Add more brews to see your rating trends over time</p>
+        <div v-else class="text-center py-12">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-xl bg-azure-100 flex items-center justify-center">
+            <i class="pi pi-chart-line text-2xl text-azure-500"></i>
+          </div>
+          <p class="text-slate-600">Add more brews to see your rating trends over time</p>
         </div>
-      </MyCard>
+      </div>
     </section>
 
     <!-- Method Distribution Section -->
-    <section>
-      <header class="flex justify-between items-center mb-6">
-        <h2>Method Distribution</h2>
-      </header>
+    <section class="relative animate-slide-up animate-delay-500">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
+          <i class="pi pi-chart-bar text-azure-600 text-sm"></i>
+        </div>
+        <div>
+          <h2 class="text-xl md:text-2xl font-display font-semibold text-slate-900">
+            Method Distribution
+          </h2>
+          <p class="text-xs text-slate-500">Your brewing preferences</p>
+        </div>
+      </div>
 
-      <MyCard>
+      <div class="glass-card rounded-2xl p-6 shadow-glow">
         <div v-if="methodData.labels.length" class="h-60 w-full flex justify-center items-center">
           <Chart type="doughnut" :data="methodData" :options="methodOptions" class="w-full h-full" />
         </div>
-        <div v-else class="text-center py-8 text-slate-500">
-          <p>Add more brews to see your brewing method distribution</p>
+        <div v-else class="text-center py-12">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-xl bg-azure-100 flex items-center justify-center">
+            <i class="pi pi-chart-bar text-2xl text-azure-500"></i>
+          </div>
+          <p class="text-slate-600">Add more brews to see your brewing method distribution</p>
         </div>
-      </MyCard>
+      </div>
     </section>
   </div>
 </template>
@@ -112,72 +193,44 @@ const grinderStore = useGrinderStore();
 const brewMethodStore = useBrewMethodStore();
 const brewStore = useBrewStore();
 
-const totalBeans = computed(() => beanStore.beans.length);
-const totalBrews = computed(() => brewStore.brews.length);
+const loading = ref(true);
 
-const topRatedBean = computed(() => {
-  if (brewStore.brews.length === 0 || beanStore.beans.length === 0)
-    return "None yet";
+const favoriteBean = computed(() => {
+  if (brewStore.brews.length === 0) return null;
 
-  const beanRatings: Record<number, { total: number; count: number }> = {};
-
+  const beanCounts: Record<string, number> = {};
   for (const brew of brewStore.brews) {
-    if (!beanRatings[brew.beanId]) {
-      beanRatings[brew.beanId] = { total: 0, count: 0 };
-    }
-
-    if (brew.rating !== undefined) {
-      beanRatings[brew.beanId].total += brew.rating;
-      beanRatings[brew.beanId].count += 1;
-    }
+    beanCounts[brew.beanId] = (beanCounts[brew.beanId] || 0) + 1;
   }
 
-  let topBeanId: number | null = null;
-  let topRating = 0;
+  const topBeanId = Object.entries(beanCounts)
+    .sort((a, b) => b[1] - a[1])[0]?.[0];
 
-  for (const [beanId, data] of Object.entries(beanRatings)) {
-    const avgRating = data.total / data.count;
-    if (avgRating > topRating) {
-      topRating = avgRating;
-      topBeanId = Number.parseInt(beanId);
-    }
-  }
-
-  if (!topBeanId) return "None yet";
+  if (!topBeanId) return null;
 
   const bean = beanStore.beans.find((b) => b.id === topBeanId);
-  return bean ? bean.name : "None yet";
+  return bean?.name || null;
 });
 
 const favoriteMethod = computed(() => {
-  if (brewStore.brews.length === 0 || brewMethodStore.brewMethods.length === 0)
-    return "None yet";
+  if (brewStore.brews.length === 0) return null;
 
-  const methodCounts: Record<number, number> = {};
-
+  const methodCounts: Record<string, number> = {};
   for (const brew of brewStore.brews) {
     methodCounts[brew.methodId] = (methodCounts[brew.methodId] || 0) + 1;
   }
 
-  let favoriteMethodId: number | null = null;
-  let maxCount = 0;
+  const topMethodId = Object.entries(methodCounts)
+    .sort((a, b) => b[1] - a[1])[0]?.[0];
 
-  for (const [methodId, count] of Object.entries(methodCounts)) {
-    if (count > maxCount) {
-      maxCount = count;
-      favoriteMethodId = Number.parseInt(methodId);
-    }
-  }
+  if (!topMethodId) return null;
 
-  if (!favoriteMethodId) return "None yet";
-
-  const method = brewMethodStore.brewMethods.find(
-    (m) => m.id === favoriteMethodId,
-  );
-  return method ? method.name : "None yet";
+  const method = brewMethodStore.brewMethods.find((m) => m.id === topMethodId);
+  return method?.name || null;
 });
 
 const recentBrews = computed(() => {
+  if (loading.value) return [];
   return [...brewStore.brews]
     .sort((a, b) => {
       const dateA = new Date(a.date).getTime() || 0;
@@ -187,12 +240,20 @@ const recentBrews = computed(() => {
     .slice(0, 5);
 });
 
-// Chart data
+// Chart data with enhanced colors
 const flavorData = ref<{
   labels: string[];
   datasets: Array<{
     label: string;
     data: number[];
+    backgroundColor: string[];
+    borderColor: string[];
+    borderWidth: number;
+    pointBackgroundColor: string;
+    pointBorderColor: string;
+    pointBorderWidth: number;
+    pointRadius: number;
+    pointHoverRadius: number;
   }>;
 }>({
   labels: [],
@@ -200,6 +261,28 @@ const flavorData = ref<{
     {
       label: "Flavor Profile",
       data: [],
+      backgroundColor: [
+        'rgba(186, 230, 253, 0.6)',  // cyan
+        'rgba(125, 211, 252, 0.6)',  // sky
+        'rgba(224, 242, 254, 0.6)',  // azure lighter
+        'rgba(186, 230, 253, 0.4)',  // cyan lighter
+        'rgba(125, 211, 252, 0.4)',  // sky lighter
+        'rgba(224, 242, 254, 0.4)',  // azure lighter
+      ],
+      borderColor: [
+        'rgba(56, 189, 248, 1)',     // cyan
+        'rgba(14, 165, 233, 1)',     // sky
+        'rgba(56, 189, 248, 0.8)',   // azure
+        'rgba(56, 189, 248, 0.8)',   // cyan lighter
+        'rgba(14, 165, 233, 0.8)',   // sky lighter
+        'rgba(56, 189, 248, 0.6)',   // azure lighter
+      ],
+      borderWidth: 2,
+      pointBackgroundColor: 'rgba(56, 189, 248, 1)',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2,
+      pointRadius: 4,
+      pointHoverRadius: 6,
     },
   ],
 });
@@ -228,6 +311,14 @@ const ratingData = ref<{
     data: number[];
     tension: number;
     fill: boolean;
+    backgroundColor: string;
+    borderColor: string;
+    borderWidth: number;
+    pointBackgroundColor: string;
+    pointBorderColor: string;
+    pointBorderWidth: number;
+    pointRadius: number;
+    pointHoverRadius: number;
   }>;
 }>({
   labels: [],
@@ -237,6 +328,14 @@ const ratingData = ref<{
       data: [],
       tension: 0.4,
       fill: true,
+      backgroundColor: 'rgba(186, 230, 253, 0.3)',
+      borderColor: '#38bdf8',
+      borderWidth: 3,
+      pointBackgroundColor: '#38bdf8',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2,
+      pointRadius: 5,
+      pointHoverRadius: 7,
     },
   ],
 });
@@ -264,12 +363,32 @@ const methodData = ref<{
   labels: string[];
   datasets: Array<{
     data: number[];
+    backgroundColor: string[];
+    borderColor: string[];
+    borderWidth: number;
   }>;
 }>({
   labels: [],
   datasets: [
     {
       data: [],
+      backgroundColor: [
+        'rgba(251, 207, 232, 0.8)',  // pink
+        'rgba(186, 230, 253, 0.8)',  // cyan
+        'rgba(220, 252, 231, 0.8)',  // mint
+        'rgba(196, 181, 253, 0.8)',  // lavender
+        'rgba(254, 202, 202, 0.8)',  // rose
+        'rgba(125, 211, 252, 0.8)',  // sky
+      ],
+      borderColor: [
+        'rgba(244, 114, 182, 1)',    // pink
+        'rgba(56, 189, 248, 1)',     // cyan
+        'rgba(74, 222, 128, 1)',     // mint
+        'rgba(167, 139, 250, 1)',    // lavender
+        'rgba(248, 113, 113, 1)',    // rose
+        'rgba(14, 165, 233, 1)',     // sky
+      ],
+      borderWidth: 2,
     },
   ],
 });
@@ -290,15 +409,20 @@ const methodOptions = {
 };
 
 onMounted(async () => {
-  await beanStore.fetchAll();
-  await grinderStore.fetchAll();
-  await brewMethodStore.fetchAll();
-  await brewStore.fetchAll();
+  loading.value = true;
+  try {
+    await beanStore.fetchAll();
+    await grinderStore.fetchAll();
+    await brewMethodStore.fetchAll();
+    await brewStore.fetchAll();
 
-  // Process data for charts
-  processFlavorData();
-  processRatingData();
-  processMethodData();
+    // Process data for charts
+    processFlavorData();
+    processRatingData();
+    processMethodData();
+  } finally {
+    loading.value = false;
+  }
 });
 
 function processFlavorData() {
@@ -373,24 +497,24 @@ function processMethodData() {
     return;
 
   // Count brews by method
-  const methodCounts: Record<number, number> = {};
+  const methodCounts: Record<string, number> = {};
 
   for (const brew of brewStore.brews) {
     methodCounts[brew.methodId] = (methodCounts[brew.methodId] || 0) + 1;
   }
 
-  // Map to method names
-  const methodDataArray = Object.entries(methodCounts).map(
-    ([methodId, count]) => {
+  // Map to method names, filtering out unknown methods
+  const methodDataArray = Object.entries(methodCounts)
+    .map(([methodId, count]) => {
       const method = brewMethodStore.brewMethods.find(
-        (m) => m.id === Number.parseInt(methodId),
+        (m) => m.id === methodId,
       );
       return {
         method: method ? method.name : "Unknown",
         count,
       };
-    },
-  );
+    })
+    .filter((item) => item.method !== "Unknown");
 
   methodData.value.labels = methodDataArray.map((item) => item.method);
   methodData.value.datasets[0].data = methodDataArray.map((item) => item.count);

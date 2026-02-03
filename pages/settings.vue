@@ -169,7 +169,7 @@ const handleExport = async () => {
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
-		a.download = `coffee-journal-backup-${new Date().toISOString().split("T")[0]}.json`;
+		a.download = `coffee-log-backup-${new Date().toISOString().split("T")[0]}.json`;
 		a.click();
 		URL.revokeObjectURL(url);
 	} catch (error) {
@@ -182,23 +182,33 @@ const handleExport = async () => {
 
 <template>
 	<div class="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-		<h1 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Settings</h1>
+		<!-- Header -->
+		<h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900 mb-6">
+			Settings
+		</h1>
 
 		<!-- Cloud Sync Section -->
-		<MyCard class="mb-4 sm:mb-6">
-			<h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Cloud Sync</h2>
+		<MyCard class="mb-6">
+			<div class="flex items-center gap-3 mb-4">
+				<div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
+					<i class="pi pi-cloud text-azure-600 text-sm"></i>
+				</div>
+				<h2 class="text-lg sm:text-xl font-semibold text-slate-900">
+					Cloud Sync
+				</h2>
+			</div>
 
 			<div v-if="!initialized || loading" class="flex items-center justify-center py-8">
-				<i class="pi pi-spin pi-spinner text-2xl mr-2"></i>
-				<span>Loading...</span>
+				<i class="pi pi-spin pi-spinner text-2xl text-azure-500 mr-2"></i>
+				<span class="text-slate-600">Loading...</span>
 			</div>
 
 			<div v-else-if="user" class="space-y-4">
 				<!-- Signed In State -->
-				<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+				<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 glass-card rounded-lg">
 					<div class="text-sm">
-						<p class="font-medium">Signed in as</p>
-						<p class="text-surface-500 dark:text-surface-400 break-all">
+						<p class="font-medium text-slate-700">Signed in as</p>
+						<p class="text-slate-600 break-all text-xs sm:text-sm">
 							{{ user.email }}
 						</p>
 					</div>
@@ -207,14 +217,15 @@ const handleExport = async () => {
 						icon="pi pi-sign-out"
 						severity="danger"
 						outlined
+						size="small"
 						@click="handleSignOut"
 					/>
 				</div>
 
-				<div class="border-t border-surface-200 dark:border-surface-700 pt-4">
+				<div class="border-t border-slate-200 pt-4">
 					<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
 						<div class="text-sm">
-							<p class="font-medium">Sync Status</p>
+							<p class="font-medium text-slate-700">Sync Status</p>
 						</div>
 						<div class="flex flex-col gap-2">
 							<Tag
@@ -229,10 +240,9 @@ const handleExport = async () => {
 								class="break-words"
 							/>
 							<Tag v-else severity="warn" value="Not synced" />
-
 							<div
 								v-if="syncState.syncError"
-								class="text-sm text-red-600 dark:text-red-400"
+								class="text-sm text-red-600"
 							>
 								<i class="pi pi-exclamation-triangle mr-1"></i>
 								{{ syncState.syncError }}
@@ -242,7 +252,7 @@ const handleExport = async () => {
 				</div>
 
 				<div
-					class="border-t border-surface-200 dark:border-surface-700 pt-4"
+					class="border-t border-slate-200 pt-4"
 				>
 					<Button
 						label="Sync Now"
@@ -256,20 +266,19 @@ const handleExport = async () => {
 
 			<div v-else class="space-y-4">
 				<!-- Signed Out State -->
-				<p class="text-surface-600 dark:text-surface-400">
-					Enable cloud sync to backup your coffee journal and access it across
-					devices.
+				<p class="text-slate-600 text-sm">
+					Enable cloud sync to backup your coffee log and access it across devices.
 				</p>
 
 				<div
-					class="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-3 sm:p-4"
+					class="glass-card border border-azure-200 rounded-lg p-4"
 				>
-					<h3 class="font-medium text-blue-900 dark:text-blue-100 mb-2 text-sm sm:text-base">
+					<h3 class="font-medium text-azure-900 mb-2 text-sm">
 						<i class="pi pi-info-circle mr-1"></i>
 						How it works
 					</h3>
 					<ul
-						class="text-xs sm:text-sm text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside"
+						class="text-sm text-azure-800 space-y-1 list-disc list-inside"
 					>
 						<li>Your data stays on your device by default</li>
 						<li>Sign in to enable optional cloud backup</li>
@@ -289,39 +298,46 @@ const handleExport = async () => {
 
 		<!-- Data Management Section -->
 		<MyCard>
-			<h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Data Management</h2>
+			<div class="flex items-center gap-3 mb-4">
+				<div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
+					<i class="pi pi-database text-azure-600 text-sm"></i>
+				</div>
+				<h2 class="text-lg sm:text-xl font-semibold text-slate-900">
+					Data Management
+				</h2>
+			</div>
 
 			<div class="space-y-4">
 				<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-					<div class="text-center p-3 bg-surface-50 dark:bg-surface-900 rounded-lg">
-						<p class="text-xs sm:text-sm text-surface-500 dark:text-surface-400 mb-1">
+					<div class="text-center p-3 glass-card rounded-lg">
+						<p class="text-xs sm:text-sm text-slate-600 mb-1">
 							Total Brews
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-400">
+						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
 							{{ stats.totalBrews }}
 						</p>
 					</div>
-					<div class="text-center p-3 bg-surface-50 dark:bg-surface-900 rounded-lg">
-						<p class="text-xs sm:text-sm text-surface-500 dark:text-surface-400 mb-1">
+					<div class="text-center p-3 glass-card rounded-lg">
+						<p class="text-xs sm:text-sm text-slate-600 mb-1">
 							Total Beans
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400">
+						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
 							{{ stats.totalBeans }}
 						</p>
 					</div>
-					<div class="text-center p-3 bg-surface-50 dark:bg-surface-900 rounded-lg">
-						<p class="text-xs sm:text-sm text-surface-500 dark:text-surface-400 mb-1">
+					<div class="text-center p-3 glass-card rounded-lg">
+						<p class="text-xs sm:text-sm text-slate-600 mb-1">
 							Grinders
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
 							{{ stats.totalGrinders }}
 						</p>
 					</div>
-					<div class="text-center p-3 bg-surface-50 dark:bg-surface-900 rounded-lg">
-						<p class="text-xs sm:text-sm text-surface-500 dark:text-surface-400 mb-1">
+					<div class="text-center p-3 glass-card rounded-lg">
+						<p class="text-xs sm:text-sm text-slate-600 mb-1">
 							Brew Methods
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-purple-600 dark:text-purple-400">
+						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
 							{{ stats.totalMethods }}
 						</p>
 					</div>

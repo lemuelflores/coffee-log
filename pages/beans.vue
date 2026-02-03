@@ -1,33 +1,41 @@
 <template>
-  <div>
+  <div class="min-h-full">
+    <!-- Header -->
     <div class="flex justify-between items-center mb-6">
-      <h1>Coffee Beans</h1>
+      <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900">
+        Beans
+      </h1>
       <Button
         label="Add Bean"
         icon="pi pi-plus"
-        class="p-button-primary"
+        class="p-button-primary shadow-glow text-sm"
         @click="openDialog()"
       />
     </div>
 
-    <div v-if="loading" class="flex justify-center items-center py-8">
-      <i class="pi pi-spin pi-spinner text-2xl text-coffee-600 mr-2"></i>
-      <span>Loading beans...</span>
+    <!-- Loading State -->
+    <div v-if="loading" class="flex justify-center items-center py-12">
+      <i class="pi pi-spin pi-spinner text-2xl text-azure-500 mr-2"></i>
+      <span class="text-slate-600">Loading beans...</span>
     </div>
 
-    <div v-else-if="beans.length === 0" class="card p-8 text-center">
-      <div class="text-4xl text-coffee-300 mb-4">☕</div>
-      <h2 class="text-xl mb-2">No Coffee Beans Yet</h2>
-      <p class="text-gray-500 mb-4">Start tracking your coffee beans to build your collection.</p>
+    <!-- Empty State -->
+    <div v-else-if="beans.length === 0" class="glass-card rounded-2xl p-12 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-azure-100 flex items-center justify-center">
+        <i class="pi pi-box text-3xl text-azure-500"></i>
+      </div>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2">No Coffee Beans Yet</h2>
+      <p class="text-slate-600 mb-6">Start tracking your coffee beans to build your collection.</p>
       <Button
         label="Add Your First Bean"
         icon="pi pi-plus"
-        class="p-button-primary"
+        class="p-button-primary shadow-glow"
         @click="openDialog()"
       />
     </div>
 
-    <div v-else class="space-y-4">
+    <!-- Bean List -->
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <BeanListItem
         v-for="bean in beans"
         :key="bean.id"
