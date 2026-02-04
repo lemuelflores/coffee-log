@@ -89,6 +89,7 @@
           class="w-full"
           :min="1"
           :step="1"
+          :max-fraction-digits="1"
           :class="{ 'p-invalid': v$.yield.$error }"
         />
         <label for="yield">Yield (g/ml)</label>
