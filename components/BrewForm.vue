@@ -9,9 +9,11 @@
           class="w-full"
           :maxDate="new Date()"
           showIcon
+          showTime
+          hourFormat="12"
           :class="{ 'p-invalid': v$.date.$error }"
         />
-        <label for="date">Date</label>
+        <label for="date">Date & Time</label>
       </FloatLabel>
       <Message v-if="v$.date.$error" severity="error" size="small" variant="simple">
         {{ v$.date.$errors[0].$message }}
