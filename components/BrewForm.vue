@@ -175,17 +175,29 @@
     </FormField>
 
      <FormField>
-      <FloatLabel variant="on">
+      <label class="block mb-2">Bloom Time (mm:ss) (Optional)</label>
+      <div class="grid grid-cols-2 gap-4">
         <InputNumber
-          id="bloomTime"
-          v-model="brew.bloomTime"
-          class="w-full"
+          id="bloom-time-minutes"
+          v-model="bloomTimeMinutes"
           :min="0"
+          :max="59"
           :step="1"
-          showClear
+          pt:pcInputText:root="w-full"
+          showButtons
+          fluid
         />
-        <label for="bloomTime">Bloom Time (sec) (Optional)</label>
-      </FloatLabel>
+        <InputNumber
+          id="bloom-time-seconds"
+          v-model="bloomTimeSeconds"
+          :min="0"
+          :max="59"
+          :step="1"
+          pt:pcInputText:root="w-full"
+          showButtons
+          fluid
+        />
+      </div>
     </FormField>
 
     <FormField>
@@ -334,6 +346,32 @@ const timeSeconds = computed({
     const seconds = value || 0;
     const newTime = minutes * 60 + seconds;
     brew.time = newTime === 0 ? null : newTime;
+  },
+});
+
+// Computed properties for bloom time input (minutes/seconds)
+const bloomTimeMinutes = computed({
+  get: () => {
+    if (brew.bloomTime === null || brew.bloomTime === undefined) return null;
+    return Math.floor(brew.bloomTime / 60);
+  },
+  set: (value) => {
+    const seconds = bloomTimeSeconds.value || 0;
+    const newTime = (value || 0) * 60 + seconds;
+    brew.bloomTime = newTime === 0 ? null : newTime;
+  },
+});
+
+const bloomTimeSeconds = computed({
+  get: () => {
+    if (brew.bloomTime === null || brew.bloomTime === undefined) return null;
+    return brew.bloomTime % 60;
+  },
+  set: (value) => {
+    const minutes = bloomTimeMinutes.value || 0;
+    const seconds = value || 0;
+    const newTime = minutes * 60 + seconds;
+    brew.bloomTime = newTime === 0 ? null : newTime;
   },
 });
 
