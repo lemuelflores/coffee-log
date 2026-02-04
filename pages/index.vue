@@ -7,12 +7,12 @@
         <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900">
           Home
         </h1>
-        <Button
-          label="New Brew"
-          icon="pi pi-plus"
-          class="p-button-primary shadow-glow text-sm"
-          @click="$router.push('/journal')"
-        />
+        <Button as-child class="p-button-primary shadow-glow text-sm" v-slot="slotProps">
+          <NuxtLink to="/journal" :class="slotProps.class">
+            <i class="pi pi-plus"></i>
+            New Brew
+          </NuxtLink>
+        </Button>
       </div>
 
       <!-- Quick Stats - Favorites -->
@@ -84,13 +84,12 @@
           <i class="pi pi-star text-3xl text-azure-500"></i>
         </div>
         <p class="text-slate-600 mb-4">Start tracking your coffee journey</p>
-        <NuxtLink
-          to="/journal"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-azure-500 to-azure-600 text-white font-medium shadow-glow hover:shadow-glow-mixed hover:from-azure-600 hover:to-azure-700 transition-all"
-        >
-          <i class="pi pi-plus"></i>
-          Add your first brew
-        </NuxtLink>
+        <Button as-child class="p-button-primary shadow-glow" v-slot="slotProps">
+          <NuxtLink to="/journal" :class="slotProps.class">
+            <i class="pi pi-plus"></i>
+            Add your first brew
+          </NuxtLink>
+        </Button>
       </div>
     </section>
 
