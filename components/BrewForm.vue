@@ -71,6 +71,7 @@
           :min="1"
           :max="100"
           :step="0.1"
+          :max-fraction-digits="1"
           :class="{ 'p-invalid': v$.dose.$error }"
         />
         <label for="dose">Dose (g)</label>
