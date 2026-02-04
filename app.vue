@@ -66,9 +66,27 @@ onMounted(async () => {
 		radial-gradient(circle at 40% 80%, #bae6fd 0%, transparent 50%),
 		radial-gradient(circle at 90% 70%, #dcfce7 0%, transparent 50%),
 		radial-gradient(circle at 10% 70%, #fab9de 0%, transparent 50%), #f0f9ff;
-	background-size: var(--bg-width) var(--bg-height);
-	background-position: center top;
-	background-repeat: no-repeat;
+	background-size: 125% 125%;
+	background-position: center;
+	animation: wavyGradient 15s ease-in-out infinite;
+}
+
+@keyframes wavyGradient {
+	0% {
+		background-position: 50% 50%;
+	}
+	25% {
+		background-position: 70% 35%;
+	}
+	50% {
+		background-position: 50% 65%;
+	}
+	75% {
+		background-position: 30% 35%;
+	}
+	100% {
+		background-position: 50% 50%;
+	}
 }
 
 .glass-blur-overlay {
