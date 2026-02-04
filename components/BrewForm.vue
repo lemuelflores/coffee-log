@@ -98,41 +98,30 @@
     </FormField>
 
     <FormField>
-      <label class="block mb-2">Brew Time</label>
+      <label class="block mb-2">Brew Time (mm:ss)</label>
       <div class="grid grid-cols-2 gap-4">
-        <!-- Minutes Input -->
-        <div>
-          <FloatLabel variant="on">
-            <InputNumber
-              id="time-minutes"
-              v-model="timeMinutes"
-              class="w-full"
-              :min="0"
-              :max="59"
-              :step="1"
-              :class="{ 'p-invalid': v$.time.$error }"
-              showButtons
-            />
-            <label for="time-minutes">Minutes</label>
-          </FloatLabel>
-        </div>
-
-        <!-- Seconds Input -->
-        <div>
-          <FloatLabel variant="on">
-            <InputNumber
-              id="time-seconds"
-              v-model="timeSeconds"
-              class="w-full"
-              :min="0"
-              :max="59"
-              :step="1"
-              :class="{ 'p-invalid': v$.time.$error }"
-              showButtons
-            />
-            <label for="time-seconds">Seconds</label>
-          </FloatLabel>
-        </div>
+        <InputNumber
+          id="time-minutes"
+          v-model="timeMinutes"
+          :min="0"
+          :max="59"
+          :step="1"
+          :class="{ 'p-invalid': v$.time.$error }"
+          pt:pcInputText:root="w-full"
+          showButtons
+          fluid
+        />
+        <InputNumber
+          id="time-seconds"
+          v-model="timeSeconds"
+          :min="0"
+          :max="59"
+          :step="1"
+          :class="{ 'p-invalid': v$.time.$error }"
+          pt:pcInputText:root="w-full"
+          showButtons
+          fluid
+        />
       </div>
       <Message v-if="v$.time.$error" severity="error" size="small" variant="simple" class="mt-2">
         {{ v$.time.$errors[0].$message }}
