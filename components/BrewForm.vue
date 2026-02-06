@@ -219,7 +219,7 @@
 
     <FormField>
       <label>Rating (Optional)</label>
-      <Rating v-model="ratingValue" :cancel="false" />
+      <Rating v-model="ratingValue" />
     </FormField>
 
     <!-- Flavor Profile Section -->
@@ -231,22 +231,22 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField>
           <label>Sweetness</label>
-          <Rating v-model="sweetnessValue" :cancel="false" />
+          <Rating v-model="sweetnessValue" />
         </FormField>
 
         <FormField>
           <label>Bitterness</label>
-          <Rating v-model="bitternessValue" :cancel="false" />
+          <Rating v-model="bitternessValue" />
         </FormField>
 
         <FormField>
           <label>Acidity</label>
-          <Rating v-model="acidityValue" :cancel="false" />
+          <Rating v-model="acidityValue" />
         </FormField>
 
         <FormField>
           <label>Body</label>
-          <Rating v-model="bodyValue" :cancel="false" />
+          <Rating v-model="bodyValue" />
         </FormField>
       </div>
     </div>
