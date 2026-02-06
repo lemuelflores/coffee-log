@@ -18,6 +18,7 @@ export interface Bean {
 	roastLevel: string | null;
 	flavor: string | null;
 	notes: string | null;
+	rating: number | null;
 	updatedAt: string; // ISO 8601 timestamp for replication
 	_deleted: boolean; // Soft-delete flag for replication (RxDB convention)
 }

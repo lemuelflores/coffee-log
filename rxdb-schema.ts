@@ -48,6 +48,11 @@ export const beanSchema = {
 			type: ["string", "null"],
 			maxLength: 2000,
 		},
+		rating: {
+			type: ["number", "null"],
+			minimum: 0,
+			maximum: 5,
+		},
 		// RxDB replication fields
 		updatedAt: {
 			type: "string",

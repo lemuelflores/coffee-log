@@ -96,6 +96,11 @@
     </FormField>
 
     <FormField>
+      <label>Rating (optional)</label>
+      <Rating v-model="ratingValue" />
+    </FormField>
+
+    <FormField>
       <FloatLabel variant="on">
         <Textarea
           id="notes"
@@ -130,6 +135,7 @@ const props = withDefaults(defineProps<Props>(), {
     roastLevel: "",
     flavor: "",
     notes: "",
+    rating: null,
   }),
 });
 
@@ -137,6 +143,14 @@ const emit = defineEmits(["submit", "cancel"]);
 
 const bean = reactive<FormValues<Bean>>({
   ...props.initialBean,
+});
+
+// Handle rating separately since PrimeVue Rating doesn't accept null
+const ratingValue = computed({
+  get: () => bean.rating || undefined,
+  set: (value) => {
+    bean.rating = value || null;
+  },
 });
 
 watch(
@@ -159,6 +173,7 @@ watch(
         roastLevel: "",
         flavor: "",
         notes: "",
+        rating: null,
       });
     }
     v$.value.$reset();
