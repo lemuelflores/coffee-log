@@ -1,15 +1,20 @@
 import {
 	createRxDatabase,
+	addRxPlugin,
 	type RxCollection,
 	type RxDatabase,
 } from "rxdb";
 import { getRxStorageDexie } from "rxdb/plugins/storage-dexie";
+import { RxDBMigrationSchemaPlugin } from "rxdb/plugins/migration-schema";
 import {
 	beanSchema,
 	grinderSchema,
 	brewMethodSchema,
 	brewSchema,
 } from "~/rxdb-schema";
+
+// Enable migration schema plugin
+addRxPlugin(RxDBMigrationSchemaPlugin);
 
 // Database promise for singleton pattern (prevents race conditions)
 let dbPromise: Promise<RxDatabase> | null = null;
