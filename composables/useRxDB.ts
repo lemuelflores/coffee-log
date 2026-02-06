@@ -56,6 +56,16 @@ async function createDatabase(): Promise<RxDatabase> {
 			schema: beanSchema,
 			migrationStrategies: {
 				0: (doc: any) => doc,
+				1: (doc: any) => {
+					// Migration from version 0 to 1
+					// Remove old RxDB replication fields that are no longer in the schema
+					const { _rev, _meta, _attachments, ...rest } = doc;
+					return {
+						...rest,
+						// Ensure rating field exists (set to null if not present)
+						rating: rest.rating ?? null,
+					};
+				},
 			},
 		},
 		grinders: {
