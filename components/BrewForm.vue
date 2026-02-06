@@ -67,12 +67,12 @@
     <FormField>
       <FloatLabel variant="on">
         <InputNumber
-          id="dose"
+          input-id="dose"
           v-model="brew.dose"
           class="w-full"
           :min="1"
-          :max="100"
           :step="0.1"
+          :min-fraction-digits="1"
           :max-fraction-digits="1"
           :class="{ 'p-invalid': v$.dose.$error }"
         />
@@ -90,7 +90,8 @@
           v-model="brew.yield"
           class="w-full"
           :min="1"
-          :step="1"
+          :step="0.1"
+          :min-fraction-digits="1"
           :max-fraction-digits="1"
           :class="{ 'p-invalid': v$.yield.$error }"
         />
