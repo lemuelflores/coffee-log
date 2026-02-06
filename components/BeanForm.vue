@@ -23,13 +23,9 @@
             id="roaster"
             v-model="bean.roaster"
             class="w-full"
-            :class="{ 'p-invalid': v$.roaster.$error }"
           />
-          <label for="roaster">Roaster</label>
+          <label for="roaster">Roaster (optional)</label>
         </FloatLabel>
-        <Message v-if="v$.roaster.$error" severity="error" size="small" variant="simple">
-          {{ v$.roaster.$errors[0].$message }}
-        </Message>
       </FormField>
 
       <FormField>
@@ -173,7 +169,6 @@ watch(
 const rules = computed(() => {
   return {
     name: { required, minLength: minLength(2) },
-    roaster: { required },
   };
 });
 
