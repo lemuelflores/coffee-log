@@ -335,8 +335,8 @@ export const useBrewMethodStore = defineStore("brewMethods", {
 
         const results = await query.exec();
 
-        // Only seed on first run ever: DB is empty AND we've never seeded before
-        if (results.length === 0 && !hasSeededBefore() && !isSeeding) {
+        // Only seed if we've never seeded before or version has changed
+        if (!hasSeededBefore() && !isSeeding) {
           seedingPromise = this.seedDefaultMethods();
           await seedingPromise;
           seedingPromise = null;
@@ -436,12 +436,11 @@ export const useBrewMethodStore = defineStore("brewMethods", {
         ];
 
         // Use bulk insert with error handling for atomicity
-        // Check which default methods are missing
+        // Check which default methods are missing (include soft-deleted so they don't get re-inserted)
         const existingDocs = await db.brew_methods
           .find({
             selector: {
               name: { $in: defaults.map((m) => m.name) },
-              _deleted: false,
             },
           })
           .exec();
