@@ -39,7 +39,7 @@
             v-model="bean.origin"
             class="w-full"
           />
-          <label for="origin">Origin</label>
+          <label for="origin">Origin (optional)</label>
         </FloatLabel>
       </FormField>
     </div>
@@ -55,7 +55,7 @@
             optionValue="value"
             class="w-full"
           />
-          <label for="process">Process</label>
+          <label for="process">Process (optional)</label>
         </FloatLabel>
       </FormField>
 
@@ -69,7 +69,7 @@
             optionValue="value"
             class="w-full"
           />
-          <label for="roastLevel">Roast Level</label>
+          <label for="roastLevel">Roast Level (optional)</label>
         </FloatLabel>
       </FormField>
     </div>
@@ -84,7 +84,7 @@
           :maxDate="new Date()"
           showIcon
         />
-        <label for="roastDate">Roast Date</label>
+        <label for="roastDate">Roast Date (optional)</label>
       </FloatLabel>
     </FormField>
 
@@ -95,7 +95,7 @@
           v-model="bean.flavor"
           class="w-full"
         />
-        <label for="flavor">Flavor Notes</label>
+        <label for="flavor">Flavor Notes (optional)</label>
       </FloatLabel>
     </FormField>
 
@@ -108,7 +108,7 @@
           class="w-full"
           autoResize
         />
-        <label for="notes">Additional Notes</label>
+        <label for="notes">Additional Notes (optional)</label>
       </FloatLabel>
     </FormField>
   </div>
