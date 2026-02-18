@@ -411,12 +411,6 @@ const beans = computed(() => beanStore.beans);
 const grinders = computed(() => grinderStore.grinders);
 const brewMethods = computed(() => brewMethodStore.brewMethods);
 
-onMounted(async () => {
-  await beanStore.fetchAll();
-  await grinderStore.fetchAll();
-  await brewMethodStore.fetchAll();
-});
-
 async function handleSubmit() {
   const isValid = await v$.value.$validate();
 

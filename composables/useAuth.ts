@@ -1,5 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { startReplication, stopReplication } from "./useReplication";
 
 /**
  * Authentication composable for Supabase
@@ -32,7 +33,6 @@ export const useAuth = () => {
 
       // Start replication if user is already authenticated
       if (user.value) {
-        const { startReplication } = await import("./useReplication");
         await startReplication(user.value);
       }
 
@@ -47,11 +47,8 @@ export const useAuth = () => {
           (event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
           session?.user
         ) {
-          // Dynamically import to avoid circular dependencies
-          const { startReplication } = await import("./useReplication");
           await startReplication(session.user);
         } else if (event === "SIGNED_OUT") {
-          const { stopReplication } = await import("./useReplication");
           stopReplication();
         }
       });

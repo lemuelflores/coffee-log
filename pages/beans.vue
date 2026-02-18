@@ -88,12 +88,6 @@ const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 
 const beans = computed(() => beanStore.beans);
 
-onMounted(async () => {
-  loading.value = true;
-  await beanStore.fetchAll();
-  loading.value = false;
-});
-
 function openDialog(bean: Bean | null = null) {
   if (bean?.id) {
     // Manually copy properties to avoid RxDB internal properties like deleted$

@@ -103,14 +103,7 @@ const stats = useState("data-stats", () => ({
 const exportLoading = ref(false);
 
 // Load stats on mount
-onMounted(async () => {
-	await Promise.all([
-		beanStore.fetchAll(),
-		grinderStore.fetchAll(),
-		brewMethodStore.fetchAll(),
-		brewStore.fetchAll(),
-	]);
-
+onMounted(() => {
 	stats.value.totalBeans = beanStore.beans.length;
 	stats.value.totalGrinders = grinderStore.grinders.length;
 	stats.value.totalMethods = brewMethodStore.brewMethods.length;

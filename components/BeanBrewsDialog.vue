@@ -306,10 +306,6 @@ watch(
     if (newVisible) {
       selectedMethodId.value = "all";
       expandedBrews.value.clear();
-      // Ensure stores are loaded
-      brewStore.fetchAll();
-      brewMethodStore.fetchAll();
-      grinderStore.fetchAll();
     }
   },
 );

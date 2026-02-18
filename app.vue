@@ -35,7 +35,9 @@
  *
  * On mount, this will:
  * 1. Initialize authentication state
- * 2. Seed default brew methods if needed
+ *
+ * Note: RxDB live queries are initialized in plugins/rxdb.ts
+ * which runs before this component mounts.
  */
 onMounted(async () => {
 	try {
@@ -44,14 +46,6 @@ onMounted(async () => {
 		await auth.initAuth();
 	} catch (error) {
 		console.error("Auth initialization error:", error);
-	}
-
-	try {
-		// Seed default brew methods if needed
-		const brewMethodStore = useBrewMethodStore();
-		await brewMethodStore.fetchAll();
-	} catch (error) {
-		console.error("Error initializing brew methods:", error);
 	}
 });
 </script>

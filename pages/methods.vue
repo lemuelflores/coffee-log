@@ -77,10 +77,6 @@ const editingMethod = ref<BrewMethod | null>(null);
 const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 const formLoading = ref(false);
 
-onMounted(async () => {
-  await store.fetchAll();
-});
-
 function openDialog(method: BrewMethod | null = null) {
   editingMethod.value = method ? { ...method } : null;
   showDialog.value = true;

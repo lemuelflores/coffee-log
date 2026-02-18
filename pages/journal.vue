@@ -89,20 +89,6 @@ const brews = computed(() => {
   });
 });
 
-onMounted(async () => {
-  loading.value = true;
-  try {
-    await Promise.all([
-      beanStore.fetchAll(),
-      grinderStore.fetchAll(),
-      brewMethodStore.fetchAll(),
-      brewStore.fetchAll(),
-    ]);
-  } finally {
-    loading.value = false;
-  }
-});
-
 function openDialog(brew: Brew | null = null) {
   if (brew?.id) {
     editingBrew.value = { ...brew };

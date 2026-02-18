@@ -77,10 +77,6 @@ const editingGrinder = ref<Grinder | null>(null);
 const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 const formLoading = ref(false);
 
-onMounted(async () => {
-  await store.fetchAll();
-});
-
 function openDialog(grinder: Grinder | null = null) {
   editingGrinder.value = grinder ? { ...grinder } : null;
   showDialog.value = true;

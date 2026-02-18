@@ -65,7 +65,7 @@
       </div>
 
       <!-- Loading State -->
-      <div v-if="loading" class="glass-card rounded-2xl p-12 text-center">
+      <div v-if="brewStore.loading" class="glass-card rounded-2xl p-12 text-center">
         <i class="pi pi-spin pi-spinner text-3xl text-azure-500 mb-4"></i>
         <p class="text-slate-600">Loading recent brews...</p>
       </div>
@@ -184,15 +184,11 @@ import {
   useBeanStore,
   useBrewMethodStore,
   useBrewStore,
-  useGrinderStore,
 } from "~/composables/useStorage";
 
 const beanStore = useBeanStore();
-const grinderStore = useGrinderStore();
 const brewMethodStore = useBrewMethodStore();
 const brewStore = useBrewStore();
-
-const loading = ref(true);
 
 const favoriteBean = computed(() => {
   if (brewStore.brews.length === 0) return null;
@@ -229,7 +225,6 @@ const favoriteMethod = computed(() => {
 });
 
 const recentBrews = computed(() => {
-  if (loading.value) return [];
   return [...brewStore.brews]
     .sort((a, b) => {
       const dateA = new Date(a.date).getTime() || 0;
@@ -407,22 +402,34 @@ const methodOptions = {
   },
 };
 
-onMounted(async () => {
-  loading.value = true;
-  try {
-    await beanStore.fetchAll();
-    await grinderStore.fetchAll();
-    await brewMethodStore.fetchAll();
-    await brewStore.fetchAll();
+// Re-process charts when relevant data changes
+watch(
+  () => [beanStore.beans, beanStore.loading],
+  () => {
+    if (!beanStore.loading) processFlavorData();
+  },
+  { deep: true },
+);
 
-    // Process data for charts
-    processFlavorData();
-    processRatingData();
-    processMethodData();
-  } finally {
-    loading.value = false;
-  }
-});
+watch(
+  () => [brewStore.brews, brewStore.loading],
+  () => {
+    if (!brewStore.loading) {
+      processRatingData();
+    }
+  },
+  { deep: true },
+);
+
+watch(
+  () => [brewStore.brews, brewMethodStore.brewMethods, brewStore.loading, brewMethodStore.loading],
+  () => {
+    if (!brewStore.loading && !brewMethodStore.loading) {
+      processMethodData();
+    }
+  },
+  { deep: true },
+);
 
 function processFlavorData() {
   // Extract flavor profiles from beans

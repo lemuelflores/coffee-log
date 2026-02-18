@@ -4,11 +4,15 @@ import {
 } from "rxdb/plugins/replication";
 import { getRxDB } from "./useRxDB";
 import type { User } from "@supabase/supabase-js";
+import type { Bean, Grinder, BrewMethod, Brew } from "~/types/index";
 
 /**
- * Replication states for all collections
- * Used to track sync status and manage replication lifecycle
+ * Supabase Replication
+ *
+ * Handles bi-directional sync between RxDB and Supabase for authenticated users.
+ * Live queries are managed separately in plugins/rxdb.client.ts.
  */
+
 const replicationStates: Record<string, RxReplicationState<any, any> | null> = {
   beans: null,
   grinders: null,
@@ -16,10 +20,7 @@ const replicationStates: Record<string, RxReplicationState<any, any> | null> = {
   brews: null,
 };
 
-/**
- * Get sync state for UI display
- * This must be called from a Vue setup function or other Nuxt context
- */
+/** Reactive sync state for UI components */
 export const useSyncState = () => {
   const state = useState("sync-state", () => ({
     syncInProgress: false,
@@ -40,10 +41,7 @@ export const useSyncState = () => {
   return state;
 };
 
-/**
- * Start replication with Supabase for all collections
- * Should be called when user signs in
- */
+/** Start replication with Supabase for all collections */
 export async function startReplication(user: User) {
   if (!user) {
     return;
@@ -55,17 +53,12 @@ export async function startReplication(user: User) {
 
   const config = useRuntimeConfig().public;
 
-  /**
-   * Create replication for a single collection
-   */
-  const createReplication = async (collectionName: string, collection: any) => {
-    // Validate collection exists
+  const createReplication = async (collectionName: string, collection: import("rxdb").RxCollection) => {
     if (!collection) {
       console.error(`Collection ${collectionName} is undefined`);
       return;
     }
 
-    // Cancel existing replication if any
     if (replicationStates[collectionName]) {
       replicationStates[collectionName]!.cancel();
     }
@@ -76,12 +69,7 @@ export async function startReplication(user: User) {
       deletedField: "_deleted",
       live: true,
       pull: {
-        /**
-         * Pull changes from Supabase Edge Function
-         * Fetches all documents for the current user
-         */
         async handler() {
-          // Get fresh token for each request
           const session = (await $supabase.auth.getSession()).data.session;
           if (!session) {
             throw new Error("No session available");
@@ -120,19 +108,13 @@ export async function startReplication(user: User) {
         batchSize: 100,
       },
       push: {
-        /**
-         * Push changes to Supabase Edge Function
-         * Inserts or updates documents with user_id
-         */
         async handler(docs) {
-          // Get fresh token for each request
           const session = (await $supabase.auth.getSession()).data.session;
           if (!session) {
             throw new Error("No session available");
           }
           const accessToken = session.access_token;
 
-          // Extract document states - user_id will be added by Edge Function after verifying JWT
           const documents = docs.map(
             (doc: { newDocumentState: any }) => doc.newDocumentState,
           );
@@ -165,7 +147,6 @@ export async function startReplication(user: User) {
       },
     });
 
-    // Subscribe to replication events
     replicationState.active$.subscribe((active: boolean) => {
       useSyncState().value.syncInProgress = active;
     });
@@ -177,7 +158,6 @@ export async function startReplication(user: User) {
     replicationStates[collectionName] = replicationState;
   };
 
-  // Start replication for all collections
   if (!db.beans) {
     throw new Error("beans collection not found");
   }
@@ -205,10 +185,7 @@ export async function startReplication(user: User) {
   return replicationStates;
 }
 
-/**
- * Stop all replication
- * Should be called when user signs out
- */
+/** Stop all replication (live queries persist in the background) */
 export function stopReplication() {
   Object.values(replicationStates).forEach((state) => {
     if (state) {
@@ -216,7 +193,6 @@ export function stopReplication() {
     }
   });
 
-  // Clear all replication states
   Object.keys(replicationStates).forEach((key) => {
     replicationStates[key] = null;
   });
@@ -224,26 +200,19 @@ export function stopReplication() {
   useSyncState().value.syncInProgress = false;
 }
 
-/**
- * Get replication states for monitoring
- */
+/** Get replication states for monitoring */
 export function getReplicationStates() {
   return replicationStates;
 }
 
-/**
- * Check if any replication is currently active
- */
+/** Check if any replication is currently active */
 export function isReplicationActive() {
   return Object.values(replicationStates).some(
     (state) => state?.isStopped() === false,
   );
 }
 
-/**
- * Manually trigger sync
- * Useful for "Sync Now" button in settings
- */
+/** Manually trigger sync (e.g., for "Sync Now" button) */
 export async function manualSync(user: User) {
   useSyncState().value.syncInProgress = true;
   useSyncState().value.syncError = null;
@@ -251,8 +220,7 @@ export async function manualSync(user: User) {
   try {
     await startReplication(user);
 
-    // With live: true, replication runs continuously in background
-    // Wait a moment for initial pull to complete
+    // Wait for initial pull to complete
     await new Promise((resolve) => setTimeout(resolve, 3000));
 
     const now = Date.now();
