@@ -383,6 +383,14 @@ export const components = {
         },
       },
     },
+    css: `
+      .p-button:not(.p-button-secondary):not(.p-button-text):not(.p-button-outlined):not(.p-button-danger):not(.p-button-link),
+      .p-button.p-button-primary,
+      .p-button-primary {
+        box-shadow: var(--shadow-xs);
+        font-size: 0.875rem;
+      }
+    `,
   },
   confirmdialog: {
     icon: { size: "1.5rem", color: "{rose.500}" },
@@ -662,6 +670,11 @@ export const components = {
         },
       },
     },
+    css: `
+      .p-tag {
+        border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+      }
+    `,
   },
   dialog: {
     header: {
@@ -677,6 +690,35 @@ export const components = {
     footer: {
       padding: "1rem 1.5rem",
     },
+    css: `
+      .p-dialog {
+        overflow: hidden;
+      }
+      .p-dialog-header {
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--p-sky-100) 85%, transparent) 0%,
+          color-mix(in srgb, var(--p-pink-50) 70%, transparent) 100%
+        );
+        border-bottom: 1px solid var(--rule);
+      }
+      .p-dialog-header .p-dialog-close-button.p-button {
+        background: var(--p-sky-100);
+        border: 1px solid var(--p-sky-200);
+        border-radius: var(--p-border-radius-lg);
+        color: var(--p-sky-600);
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+      .p-dialog-header .p-dialog-close-button.p-button:not(:disabled):hover {
+        background: var(--p-sky-200);
+        border-color: var(--p-sky-200);
+        color: var(--p-sky-900);
+      }
+      .p-dialog-footer {
+        background: var(--p-dialog-background);
+        border-top: 1px solid var(--rule);
+      }
+    `,
   },
 };
 
