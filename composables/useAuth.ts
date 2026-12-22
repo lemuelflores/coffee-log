@@ -12,6 +12,19 @@ function createClient(googleClientId: string) {
   });
 }
 
+function formatAuthError(
+  err: { message?: string; status?: number; statusText?: string },
+  fallback: string,
+): string {
+  if (err.message) return err.message;
+  if (err.status) {
+    return err.statusText
+      ? `${err.status} ${err.statusText}`
+      : `HTTP ${err.status}`;
+  }
+  return fallback;
+}
+
 export const useAuth = () => {
   const nuxtApp = useNuxtApp();
   const user = useState<AuthUser | null>("auth-user", () => null);
@@ -38,7 +51,10 @@ export const useAuth = () => {
     error.value = null;
     try {
       const result = await authClient().getSession();
-      if (result.error) throw new Error(result.error.message);
+      if (result.error)
+        throw new Error(
+          formatAuthError(result.error, "Auth initialization failed"),
+        );
       user.value = result.data?.user ?? null;
       if (user.value) startSessionReplication(user.value);
     } catch (err) {
@@ -58,7 +74,8 @@ export const useAuth = () => {
         provider: "google",
         callbackURL: `${window.location.origin}/auth/callback`,
       });
-      if (result.error) throw new Error(result.error.message);
+      if (result.error)
+        throw new Error(formatAuthError(result.error, "Sign in failed"));
       return result.data;
     } catch (err) {
       error.value = err instanceof Error ? err.message : "Sign in failed";
@@ -84,7 +101,8 @@ export const useAuth = () => {
     error.value = null;
     try {
       const result = await authClient().signOut();
-      if (result.error) throw new Error(result.error.message);
+      if (result.error)
+        throw new Error(formatAuthError(result.error, "Sign out failed"));
       nuxtApp.runWithContext(stopReplication);
       user.value = null;
     } catch (err) {
