@@ -91,6 +91,7 @@ function openDialog(bean: Bean | null = null) {
       roastLevel: bean.roastLevel,
       flavor: bean.flavor,
       notes: bean.notes,
+      rating: bean.rating ?? null,
       updatedAt: bean.updatedAt,
       _deleted: bean._deleted,
     };
@@ -127,6 +128,7 @@ async function handleFormSubmit(bean: Bean) {
         roastLevel: bean.roastLevel,
         flavor: bean.flavor,
         notes: bean.notes,
+        rating: bean.rating ?? null,
       };
       await beanStore.addBean(newBeanData);
     }

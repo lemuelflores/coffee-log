@@ -51,8 +51,6 @@
         <p class="text-[11px] font-medium text-ink-subtle">Rating</p>
         <Rating
           :modelValue="props.bean.rating || 0"
-          @update:modelValue="$emit('set-rating', { bean: props.bean, rating: $event })"
-          :cancel="false"
           readonly
           class="text-pink-400"
         />
@@ -73,7 +71,6 @@ const emit = defineEmits([
   "edit-bean",
   "delete-bean",
   "toggle-favorite",
-  "set-rating",
   "view-brews",
 ]);
 
@@ -105,7 +102,9 @@ function toggleItemMenu(event) {
 
 function formatDate(date) {
   if (!date) return "-";
-  return new Date(date).toLocaleDateString(undefined, {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "-";
+  return parsed.toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
     day: "numeric",

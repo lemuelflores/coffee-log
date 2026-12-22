@@ -71,6 +71,7 @@ export const useBeanStore = defineStore("beans", {
           roastLevel: bean.roastLevel,
           flavor: bean.flavor,
           notes: bean.notes,
+          rating: bean.rating ?? null,
           _deleted: bean._deleted ?? false,
           updatedAt: new Date().toISOString(),
         };
