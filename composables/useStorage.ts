@@ -15,17 +15,18 @@ import { generateUUID, getRxDB } from "./useRxDB";
  * - Works for both guests and authenticated users
  */
 
-async function softDeleteDoc(
-  collection: RxCollection<Pick<Bean, "updatedAt">>,
+async function softDeleteDoc<T extends Pick<Bean, "updatedAt">>(
+  collection: RxCollection<T>,
   id: string,
 ) {
   const doc = await collection.findOne(id).exec();
   if (!doc) return;
 
-  const patched = await doc.incrementalPatch({
-    updatedAt: new Date().toISOString(),
+  await doc.incrementalModify((docData) => {
+    docData._deleted = true;
+    docData.updatedAt = new Date().toISOString();
+    return docData;
   });
-  await patched.remove();
 }
 
 // ============================================================================
