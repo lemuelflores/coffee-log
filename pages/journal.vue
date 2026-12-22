@@ -91,24 +91,16 @@ const formRef = ref<{ handleSubmit: () => Promise<void> } | null>(null);
 
 const brews = computed(() => {
   return [...brewStore.brews].sort((a, b) => {
-    const dateA = new Date(a.date).getTime() || 0;
-    const dateB = new Date(b.date).getTime() || 0;
+    const dateA = new Date(a.date).getTime();
+    const dateB = new Date(b.date).getTime();
+    if (Number.isNaN(dateA)) return Number.isNaN(dateB) ? 0 : 1;
+    if (Number.isNaN(dateB)) return -1;
     return dateB - dateA;
   });
 });
 
 function openDialog(brew: Brew | null = null) {
-  if (brew?.id) {
-    editingBrew.value = { ...brew };
-    if (editingBrew.value) {
-      const parsedDate = new Date(editingBrew.value.date);
-      if (!isNaN(parsedDate.getTime())) {
-        editingBrew.value.date = parsedDate;
-      }
-    }
-  } else {
-    editingBrew.value = null;
-  }
+  editingBrew.value = brew?.id ? { ...brew } : null;
   showDialog.value = true;
 }
 

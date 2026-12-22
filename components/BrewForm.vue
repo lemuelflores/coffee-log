@@ -4,7 +4,7 @@
       <FloatLabel variant="on">
         <DatePicker
           id="date"
-          v-model="brew.date"
+          v-model="dateValue"
           dateFormat="dd/mm/yy"
           class="w-full"
           :maxDate="new Date()"
@@ -265,7 +265,8 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   initialBrew: () => ({
-    date: new Date(),
+    id: null,
+    date: new Date().toISOString(),
     beanId: null,
     methodId: null,
     dose: null,
@@ -281,6 +282,8 @@ const props = withDefaults(defineProps<Props>(), {
     bitterness: null,
     acidity: null,
     body: null,
+    updatedAt: null,
+    _deleted: null,
   }),
 });
 
@@ -288,6 +291,27 @@ const emit = defineEmits(["submit", "cancel", "show-timer"]);
 
 const brew = reactive<FormValues<Brew>>({
   ...props.initialBrew,
+  date: normalizeDate(props.initialBrew.date),
+});
+
+function normalizeDate(value: string | Date | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+const dateValue = computed({
+  get: () => {
+    if (!brew.date) return null;
+    const date = new Date(brew.date);
+    return Number.isNaN(date.getTime()) ? null : date;
+  },
+  set: (value: Date | null) => {
+    brew.date =
+      value instanceof Date && !Number.isNaN(value.getTime())
+        ? value.toISOString()
+        : null;
+  },
 });
 
 // Handle rating separately since PrimeVue Rating doesn't accept null
@@ -383,10 +407,9 @@ const bloomTimeSeconds = computed({
 watch(
   () => props.initialBrew,
   (newVal) => {
-    if (newVal) {
-      Object.assign(brew, newVal);
-      v$.value.$reset();
-    }
+    if (!newVal) return;
+    Object.assign(brew, { ...newVal, date: normalizeDate(newVal.date) });
+    v$.value.$reset();
   },
   { deep: true },
 );
@@ -413,10 +436,13 @@ const brewMethods = computed(() => brewMethodStore.brewMethods);
 
 async function handleSubmit() {
   const isValid = await v$.value.$validate();
+  const date = dateValue.value;
+  if (!isValid || !date) return;
 
-  if (isValid) {
-    emit("submit", { ...brew });
-  }
+  emit(
+    "submit",
+    JSON.parse(JSON.stringify({ ...brew, date: date.toISOString() })),
+  );
 }
 
 defineExpose({

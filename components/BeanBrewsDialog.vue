@@ -1,6 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
+    :aria-label="bean?.name || 'Bean Brews'"
     modal
     closable
     :draggable="false"
@@ -9,7 +10,7 @@
   >
     <template #header>
       <div class="flex items-center gap-2">
-        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800" aria-hidden="true"><i class="pi pi-coffee"></i></span>
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800" aria-hidden="true"><i class="pi pi-box"></i></span>
         <span class="text-base font-semibold text-ink line-clamp-1">
           {{ bean?.name || 'Unknown Bean' }}
         </span>
@@ -75,7 +76,7 @@
               <div class="flex flex-col items-end gap-1">
                 <span class="text-xs text-slate-500">{{ formatDate(brew.date) }}</span>
                 <div class="flex flex-col items-end gap-2">
-                  <Rating v-if="brew.rating" :modelValue="brew.rating" readonly :cancel="false" class="text-amber-400" />
+                  <Rating v-if="brew.rating" :modelValue="brew.rating" readonly class="text-amber-400" />
                 </div>
               </div>
             </div>
@@ -157,8 +158,14 @@ const filteredBrews = computed(() => {
   if (selectedMethodId.value && selectedMethodId.value !== "all") {
     brews = brews.filter((brew) => brew.methodId === selectedMethodId.value);
   }
-  return brews
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  return [...brews]
+    .sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      if (Number.isNaN(dateA)) return Number.isNaN(dateB) ? 0 : 1;
+      if (Number.isNaN(dateB)) return -1;
+      return dateB - dateA;
+    })
     .slice(0, 5);
 });
 
@@ -242,7 +249,9 @@ function getGrinderName(grinderId: string): string {
 }
 
 function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString(undefined, {
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return "Unknown";
+  return d.toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
     day: "numeric",
