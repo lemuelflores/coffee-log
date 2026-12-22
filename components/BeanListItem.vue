@@ -52,7 +52,6 @@
         <Rating
           :modelValue="props.bean.rating || 0"
           readonly
-          class="text-pink-400"
         />
       </div>
     </div>

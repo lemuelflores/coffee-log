@@ -76,7 +76,7 @@
               <div class="flex flex-col items-end gap-1">
                 <span class="text-xs text-slate-500">{{ formatDate(brew.date) }}</span>
                 <div class="flex flex-col items-end gap-2">
-                  <Rating v-if="brew.rating" :modelValue="brew.rating" readonly class="text-amber-400" />
+                  <Rating v-if="brew.rating" :modelValue="brew.rating" readonly />
                 </div>
               </div>
             </div>
