@@ -119,7 +119,8 @@ async function handleFormSubmit(grinderData: Grinder) {
 }
 
 function confirmDelete(grinder: Grinder) {
-  if (typeof grinder.id !== "number") return;
+  const id = grinder.id;
+  if (!id) return;
 
   confirm.require({
     message: `Are you sure you want to delete "${grinder.name}"? This action cannot be undone.`,
@@ -128,7 +129,7 @@ function confirmDelete(grinder: Grinder) {
     acceptClass: "p-button-danger",
     accept: async () => {
       try {
-        await store.deleteGrinder(grinder.id as number);
+        await store.deleteGrinder(id);
       } catch (error) {
         console.error("Failed to delete grinder:", error);
       }

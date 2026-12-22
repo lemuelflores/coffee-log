@@ -139,7 +139,8 @@ async function handleFormSubmit(bean: Bean) {
 }
 
 function confirmDelete(bean: Bean) {
-  if (typeof bean.id !== "number") return;
+  const id = bean.id;
+  if (!id) return;
 
   confirm.require({
     message: `Are you sure you want to delete "${bean.name}"? This action cannot be undone.`,
@@ -148,7 +149,7 @@ function confirmDelete(bean: Bean) {
     acceptClass: "p-button-danger",
     accept: async () => {
       try {
-        await beanStore.deleteBean(bean.id as number);
+        await beanStore.deleteBean(id);
       } catch (error) {
         console.error("Failed to delete bean:", error);
       }

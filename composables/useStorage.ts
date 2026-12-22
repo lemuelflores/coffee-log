@@ -1,5 +1,6 @@
-import { getRxDB, generateUUID } from "./useRxDB";
-import type { Bean, Grinder, BrewMethod, Brew } from "~/types/index";
+import type { RxCollection } from "rxdb";
+import type { Bean, Brew, BrewMethod, Grinder } from "~/types/index";
+import { generateUUID, getRxDB } from "./useRxDB";
 
 /**
  * Coffee Log Pinia Stores with RxDB
@@ -13,6 +14,19 @@ import type { Bean, Grinder, BrewMethod, Brew } from "~/types/index";
  * - Store state updates automatically when data changes in RxDB
  * - Works for both guests and authenticated users
  */
+
+async function softDeleteDoc(
+  collection: RxCollection<Pick<Bean, "updatedAt">>,
+  id: string,
+) {
+  const doc = await collection.findOne(id).exec();
+  if (!doc) return;
+
+  const patched = await doc.incrementalPatch({
+    updatedAt: new Date().toISOString(),
+  });
+  await patched.remove();
+}
 
 // ============================================================================
 // BEAN STORE
@@ -71,11 +85,7 @@ export const useBeanStore = defineStore("beans", {
     async deleteBean(id: string) {
       try {
         const db = await getRxDB();
-        await db.beans.upsert({
-          id,
-          _deleted: true,
-          updatedAt: new Date().toISOString(),
-        } as Bean);
+        await softDeleteDoc(db.beans, id);
       } catch (error: unknown) {
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
@@ -138,11 +148,7 @@ export const useGrinderStore = defineStore("grinders", {
     async deleteGrinder(id: string) {
       try {
         const db = await getRxDB();
-        await db.grinders.upsert({
-          id,
-          _deleted: true,
-          updatedAt: new Date().toISOString(),
-        } as Grinder);
+        await softDeleteDoc(db.grinders, id);
       } catch (error: unknown) {
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
@@ -206,11 +212,7 @@ export const useBrewMethodStore = defineStore("brewMethods", {
     async deleteBrewMethod(id: string) {
       try {
         const db = await getRxDB();
-        await db.brew_methods.upsert({
-          id,
-          _deleted: true,
-          updatedAt: new Date().toISOString(),
-        } as BrewMethod);
+        await softDeleteDoc(db.brew_methods, id);
       } catch (error: unknown) {
         this.error = error instanceof Error ? error.message : String(error);
         throw error;
@@ -296,11 +298,7 @@ export const useBrewStore = defineStore("brews", {
     async deleteBrew(id: string) {
       try {
         const db = await getRxDB();
-        await db.brews.upsert({
-          id,
-          _deleted: true,
-          updatedAt: new Date().toISOString(),
-        } as Brew);
+        await softDeleteDoc(db.brews, id);
       } catch (error: unknown) {
         this.error = error instanceof Error ? error.message : String(error);
         throw error;

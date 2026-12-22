@@ -119,7 +119,8 @@ async function handleFormSubmit(methodData: BrewMethod) {
 }
 
 function confirmDelete(method: BrewMethod) {
-  if (typeof method.id !== "number") return;
+  const id = method.id;
+  if (!id) return;
 
   confirm.require({
     message: `Are you sure you want to delete "${method.name}"? This action cannot be undone.`,
@@ -128,7 +129,7 @@ function confirmDelete(method: BrewMethod) {
     acceptClass: "p-button-danger",
     accept: async () => {
       try {
-        await store.deleteBrewMethod(method.id as number);
+        await store.deleteBrewMethod(id);
       } catch (error) {
         console.error("Failed to delete method:", error);
       }

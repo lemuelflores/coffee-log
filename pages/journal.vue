@@ -140,7 +140,8 @@ async function handleFormSubmit(brew: Brew) {
 }
 
 function confirmDelete(brew: Brew) {
-  if (typeof brew.id !== "number") return;
+  const id = brew.id;
+  if (!id) return;
 
   confirm.require({
     message:
@@ -150,7 +151,7 @@ function confirmDelete(brew: Brew) {
     acceptClass: "p-button-danger",
     accept: async () => {
       try {
-        await brewStore.deleteBrew(brew.id as number);
+        await brewStore.deleteBrew(id);
       } catch (error) {
         console.error("Failed to delete brew:", error);
       }
