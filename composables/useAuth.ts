@@ -13,9 +13,9 @@ export const useAuth = () => {
   const initialized = useState<boolean>("auth-initialized", () => false);
   const error = useState<string | null>("auth-error", () => null);
 
-  function startSessionReplication(sessionUser: User) {
+  function startSessionReplication(sessionUser: User, resync = false) {
     void nuxtApp
-      .runWithContext(() => startReplication(sessionUser))
+      .runWithContext(() => startReplication(sessionUser, { resync }))
       .catch((err: unknown) => {
         error.value =
           err instanceof Error ? err.message : "Sync startup failed";
@@ -43,12 +43,11 @@ export const useAuth = () => {
       const {
         data: { subscription },
       } = $supabase.auth.onAuthStateChange((event, session) => {
-        // getSession owns startup for the initial session.
         if (event === "INITIAL_SESSION") return;
         user.value = session?.user ?? null;
 
         if (event === "SIGNED_IN" && session?.user) {
-          startSessionReplication(session.user);
+          startSessionReplication(session.user, true);
         } else if (event === "SIGNED_OUT") {
           nuxtApp.runWithContext(stopReplication);
         }

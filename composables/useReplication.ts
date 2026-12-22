@@ -26,8 +26,13 @@ interface SyncState {
 interface ReplicationRun {
   userId: string;
   ready: Promise<void>;
+  stopped: Promise<void>;
+  cancelWaits: () => void;
 }
 
+const SYNC_USER_KEY = "coffee-log:sync-user-id";
+const SYNC_ACCOUNT_ERROR =
+  "Local data belongs to another account. Clear local data or sign in with the original account.";
 const collectionNames = ["beans", "grinders", "brew_methods", "brews"];
 const replicationStates: Record<
   string,
@@ -77,10 +82,28 @@ function setLastSyncTime(state: Ref<SyncState>) {
   }
 }
 
+async function settleSync(run: ReplicationRun, sync: Ref<SyncState>) {
+  await Promise.race([
+    run.stopped,
+    Promise.all(
+      Object.values(replicationStates).map((state) => state.awaitInSync()),
+    ),
+  ]);
+  if (currentRun === run) setLastSyncTime(sync);
+}
+
 /** Start replication with Supabase for all collections */
-export function startReplication(user: User): Promise<void> {
-  if (currentRun?.userId === user.id) {
-    return currentRun.ready;
+export function startReplication(
+  user: User,
+  { resync = false } = {},
+): Promise<void> {
+  const existingRun = currentRun;
+  if (existingRun?.userId === user.id) {
+    if (!resync) return existingRun.ready;
+    return existingRun.ready.then(() => {
+      if (currentRun !== existingRun) return;
+      for (const state of Object.values(replicationStates)) state.reSync();
+    });
   }
 
   const { $supabase } = useNuxtApp();
@@ -88,6 +111,18 @@ export function startReplication(user: User): Promise<void> {
   const sync = useSyncState();
   if (currentRun) {
     stopReplication();
+  }
+  sync.value.syncError = null;
+
+  function bindLocalData() {
+    if (currentRun !== run) return;
+    const owner = localStorage.getItem(SYNC_USER_KEY);
+    if (owner === null) {
+      localStorage.setItem(SYNC_USER_KEY, user.id);
+    } else if (owner !== user.id) {
+      sync.value.syncError = SYNC_ACCOUNT_ERROR;
+      stopRun(sync);
+    }
   }
 
   async function requestDocuments(
@@ -98,6 +133,9 @@ export function startReplication(user: User): Promise<void> {
     if (error) throw error;
     if (currentRun !== run || data.session?.user.id !== user.id) {
       throw new Error("No session available for this replication");
+    }
+    if (localStorage.getItem(SYNC_USER_KEY) !== user.id) {
+      throw new Error(SYNC_ACCOUNT_ERROR);
     }
 
     const response = await fetch(`${supabaseUrl}/functions/v1/${operation}`, {
@@ -131,7 +169,6 @@ export function startReplication(user: User): Promise<void> {
       PullCheckpoint | null
     >({
       collection,
-      // The old identifier stored synthetic checkpoints, not server cursors.
       replicationIdentifier: `supabase-v2-${user.id}-${table}`,
       live: true,
       pull: {
@@ -178,6 +215,12 @@ export function startReplication(user: User): Promise<void> {
   const ready = stopping
     .then(async () => {
       if (currentRun !== run) return;
+      if (navigator.locks) {
+        await navigator.locks.request(SYNC_USER_KEY, bindLocalData);
+      } else {
+        bindLocalData();
+      }
+      if (currentRun !== run) return;
       const db = await getRxDB();
       if (currentRun !== run) return;
       for (const name of collectionNames) {
@@ -187,19 +230,22 @@ export function startReplication(user: User): Promise<void> {
       }
     })
     .catch((error: unknown) => {
-      if (currentRun === run) stopRun(sync);
+      if (currentRun === run) {
+        sync.value.syncError =
+          error instanceof Error ? error.message : "Sync failed";
+        stopRun(sync);
+      }
       throw error;
     });
-  const run: ReplicationRun = { userId: user.id, ready };
+  const { promise: stopped, resolve: cancelWaits } =
+    Promise.withResolvers<void>();
+  const run: ReplicationRun = { userId: user.id, ready, stopped, cancelWaits };
   currentRun = run;
 
   void ready
-    .then(async () => {
+    .then(() => {
       if (currentRun !== run) return;
-      await Promise.all(
-        Object.values(replicationStates).map((state) => state.awaitInSync()),
-      );
-      if (currentRun === run) setLastSyncTime(sync);
+      return settleSync(run, sync);
     })
     .catch((error: unknown) => {
       if (currentRun !== run) return;
@@ -216,6 +262,7 @@ export function stopReplication() {
 
 function stopRun(sync: Ref<SyncState>) {
   const states = Object.values(replicationStates);
+  currentRun?.cancelWaits();
   currentRun = null;
   for (const name of collectionNames) {
     delete replicationStates[name];
@@ -246,22 +293,26 @@ export async function manualSync(user: User) {
   const sync = useSyncState();
   sync.value.syncError = null;
 
+  const ready = startReplication(user, { resync: true });
+  const run = currentRun;
+  if (!run) return;
   try {
-    const resync = currentRun?.userId === user.id;
-    const ready = startReplication(user);
-    const run = currentRun;
-    await ready;
+    await Promise.race([ready, run.stopped]);
     if (currentRun !== run) return;
 
-    const states = Object.values(replicationStates);
-    if (resync) {
-      for (const state of states) state.reSync();
+    if (
+      !Object.values(replicationStates).some((state) =>
+        state.collection.database.isLeader(),
+      )
+    ) {
+      return;
     }
-    await Promise.all(states.map((state) => state.awaitInSync()));
-    if (currentRun === run) setLastSyncTime(sync);
+    await settleSync(run, sync);
   } catch (error) {
-    sync.value.syncError =
-      error instanceof Error ? error.message : "Sync failed";
+    if (currentRun === run) {
+      sync.value.syncError =
+        error instanceof Error ? error.message : "Sync failed";
+    }
     throw error;
   }
 }

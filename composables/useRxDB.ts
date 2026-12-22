@@ -71,7 +71,6 @@ async function createDatabase(): Promise<RxDatabase> {
         0: <Doc>(doc: Doc) => doc,
         1: ((doc) => {
           // Migration from version 0 to 1
-          // Remove old RxDB replication fields that are no longer in the schema
           const { _rev, _meta, _attachments, ...rest } = doc;
           return {
             ...rest,

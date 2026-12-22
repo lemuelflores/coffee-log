@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { Pool } from "jsr:@bartlomieju/postgres";
+import { Client } from "jsr:@bartlomieju/postgres";
 import * as jose from "jsr:@panva/jose@6";
 
 // CORS headers
@@ -150,32 +150,30 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Create connection pool
-    const pool = new Pool(dbUrl, 3, true);
+    const connection = new Client(dbUrl);
     const conflicts: unknown[] = [];
 
+    await connection.connect();
     try {
-      const connection = await pool.connect();
-      try {
-        for (const doc of documents) {
-          const snakeDoc = toSnakeCase(doc, table);
-          snakeDoc.user_id = userId;
-          snakeDoc.deleted = Boolean(snakeDoc._deleted);
-          const { _deleted, _attachments, ...columnsToWrite } = snakeDoc;
+      for (const doc of documents) {
+        const snakeDoc = toSnakeCase(doc, table);
+        snakeDoc.user_id = userId;
+        snakeDoc.deleted = Boolean(snakeDoc._deleted);
+        const { _deleted, _attachments, ...columnsToWrite } = snakeDoc;
 
-          const columns = Object.keys(columnsToWrite);
-          if (!columns.every((col) => /^[a-z0-9_]+$/.test(col))) {
-            throw new Error("Invalid column name detected");
-          }
+        const columns = Object.keys(columnsToWrite);
+        if (!columns.every((col) => /^[a-z0-9_]+$/.test(col))) {
+          throw new Error("Invalid column name detected");
+        }
 
-          const values = Object.values(columnsToWrite);
-          const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ");
-          const updates = columns
-            .filter((col) => col !== "updated_at")
-            .map((col) => `${col} = EXCLUDED.${col}`)
-            .join(", ");
+        const values = Object.values(columnsToWrite);
+        const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ");
+        const updates = columns
+          .filter((col) => col !== "updated_at")
+          .map((col) => `${col} = EXCLUDED.${col}`)
+          .join(", ");
 
-          const query = `
+        const query = `
             INSERT INTO ${table} (${columns.join(", ")})
             VALUES (${placeholders})
             ON CONFLICT (id) DO UPDATE
@@ -185,22 +183,30 @@ Deno.serve(async (req: Request) => {
             RETURNING *
           `;
 
-          const upsertedData = await connection.queryObject(query, values);
-          if (upsertedData.rows.length === 0) {
-            const {
-              rows: [serverRow],
-            } = await connection.queryObject(
-              `SELECT * FROM ${table} WHERE id = $1 AND user_id = $2`,
-              [doc.id, userId],
-            );
-            if (serverRow) conflicts.push(toCamelCase(serverRow, table));
-          }
+        const upsertedData = await connection.queryObject(query, values);
+        if (upsertedData.rows.length > 0) continue;
+
+        const {
+          rows: [serverRow],
+        } = await connection.queryObject(
+          `SELECT * FROM ${table} WHERE id = $1 AND user_id = $2`,
+          [doc.id, userId],
+        );
+        if (!serverRow) {
+          return new Response(
+            JSON.stringify({
+              error: "Forbidden: document ID belongs to another account",
+            }),
+            {
+              status: 403,
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+            },
+          );
         }
-      } finally {
-        connection.release();
+        conflicts.push(toCamelCase(serverRow, table));
       }
     } finally {
-      await pool.end();
+      await connection.end();
     }
 
     return new Response(JSON.stringify(conflicts), {

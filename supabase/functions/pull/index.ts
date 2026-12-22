@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { Pool } from "jsr:@bartlomieju/postgres";
+import { Client } from "jsr:@bartlomieju/postgres";
 import * as jose from "jsr:@panva/jose@6";
 
 // CORS headers
@@ -125,45 +125,40 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Create connection pool
-    const pool = new Pool(dbUrl, 3, true);
+    const connection = new Client(dbUrl);
+    await connection.connect();
     try {
-      const connection = await pool.connect();
-      try {
-        // Keep sub-millisecond precision so the cursor advances past this row.
-        const select = `
+      // Keep sub-millisecond precision so the cursor advances past this row.
+      const select = `
           SELECT *, to_json(updated_at) #>> '{}' AS precise_updated_at
           FROM ${table}
           WHERE user_id = $1
         `;
-        const result =
-          typeof checkpoint?.updatedAt === "string" &&
-          checkpoint.updatedAt &&
-          typeof checkpoint?.id === "string" &&
-          checkpoint.id
-            ? await connection.queryObject<Record<string, unknown>>(
-                `${select}
+      const result =
+        typeof checkpoint?.updatedAt === "string" &&
+        checkpoint.updatedAt &&
+        typeof checkpoint?.id === "string" &&
+        checkpoint.id
+          ? await connection.queryObject<Record<string, unknown>>(
+              `${select}
                   AND (updated_at > $2::timestamptz OR (updated_at = $2::timestamptz AND id > $3))
                   ORDER BY updated_at ASC, id ASC LIMIT $4`,
-                [userId, checkpoint.updatedAt, checkpoint.id, limit],
-              )
-            : await connection.queryObject<Record<string, unknown>>(
-                `${select} ORDER BY updated_at ASC, id ASC LIMIT $2`,
-                [userId, limit],
-              );
-        const documents = result.rows.map(
-          ({ precise_updated_at, ...row }: Record<string, unknown>) =>
-            toCamelCase({ ...row, updated_at: precise_updated_at }, table),
-        );
+              [userId, checkpoint.updatedAt, checkpoint.id, limit],
+            )
+          : await connection.queryObject<Record<string, unknown>>(
+              `${select} ORDER BY updated_at ASC, id ASC LIMIT $2`,
+              [userId, limit],
+            );
+      const documents = result.rows.map(
+        ({ precise_updated_at, ...row }: Record<string, unknown>) =>
+          toCamelCase({ ...row, updated_at: precise_updated_at }, table),
+      );
 
-        return new Response(JSON.stringify(documents), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      } finally {
-        connection.release();
-      }
+      return new Response(JSON.stringify(documents), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     } finally {
-      await pool.end();
+      await connection.end();
     }
   } catch (error) {
     return new Response(JSON.stringify({ msg: error?.toString() }), {
