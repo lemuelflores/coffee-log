@@ -1,16 +1,16 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { type SupabaseClient, createClient } from "@supabase/supabase-js";
 
 export default defineNuxtPlugin(() => {
-	const config = useRuntimeConfig().public;
+  const config = useRuntimeConfig().public;
 
-	const supabase = createClient(
-		config.supabaseUrl as string,
-		config.supabaseAnonKey as string,
-	);
+  const supabase = createClient(
+    config.supabaseUrl as string,
+    config.supabaseAnonKey as string,
+  );
 
-	return {
-		provide: {
-			supabase,
-		},
-	};
+  return {
+    provide: {
+      supabase,
+    },
+  };
 });

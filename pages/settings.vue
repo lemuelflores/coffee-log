@@ -1,6 +1,28 @@
 <script lang="ts" setup>
-import { useSyncState } from "~/composables/useReplication";
 import { useAuth } from "~/composables/useAuth";
+import { useSyncState } from "~/composables/useReplication";
+
+interface GoogleCredentialResponse {
+  credential: string;
+}
+
+interface GoogleAccountsId {
+  initialize(config: {
+    client_id: string;
+    callback: (response: GoogleCredentialResponse) => void;
+    auto_select: boolean;
+    cancel_on_tap_outside: boolean;
+    use_fedcm_for_prompt: boolean;
+  }): void;
+  prompt(): void;
+  cancel(): void;
+}
+
+declare global {
+  interface Window {
+    google?: { accounts?: { id?: GoogleAccountsId } };
+  }
+}
 
 const auth = useAuth();
 const { initialized, loading, user } = auth;
@@ -9,83 +31,87 @@ const syncState = useSyncState();
 
 // Load Google Identity Services script
 const loadGoogleScript = (): Promise<void> => {
-	return new Promise((resolve, reject) => {
-		if (document.getElementById("google-identity-script")) {
-			resolve();
-			return;
-		}
+  return new Promise((resolve, reject) => {
+    if (document.getElementById("google-identity-script")) {
+      resolve();
+      return;
+    }
 
-		const script = document.createElement("script");
-		script.id = "google-identity-script";
-		script.src = "https://accounts.google.com/gsi/client";
-		script.async = true;
-		script.defer = true;
-		script.onload = () => resolve();
-		script.onerror = () => reject(new Error("Failed to load Google script"));
-		document.head.appendChild(script);
-	});
+    const script = document.createElement("script");
+    script.id = "google-identity-script";
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Google script"));
+    document.head.appendChild(script);
+  });
 };
 
 // Initialize Google One Tap
 const initializeGoogleOneTap = () => {
-	if (!user.value) {
-		loadGoogleScript().then(() => {
-			const config = useRuntimeConfig();
+  if (!user.value) {
+    loadGoogleScript()
+      .then(() => {
+        const googleAccountsId = window.google?.accounts?.id;
+        const clientId = useRuntimeConfig().public.googleClientId;
+        if (!googleAccountsId || !clientId) return;
 
-			if ((window as any).google) {
-				(window as any).google.accounts.id.initialize({
-					client_id: config.public.googleClientId as string,
-					callback: handleGoogleCredentialResponse,
-					auto_select: false,
-					cancel_on_tap_outside: true,
-					use_fedcm_for_prompt: true,
-				});
-
-				// Show the prompt (returns void, not a Promise)
-				(window as any).google.accounts.id.prompt();
-			}
-		}).catch((err) => {
-			console.error("Failed to load Google One Tap:", err);
-		});
-	}
+        googleAccountsId.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredentialResponse,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          use_fedcm_for_prompt: true,
+        });
+        googleAccountsId.prompt();
+      })
+      .catch((err) => {
+        console.error("Failed to load Google One Tap:", err);
+      });
+  }
 };
 
 // Handle Google One Tap credential response
-const handleGoogleCredentialResponse = async (response: any) => {
-	try {
-		const { data, error } = await $supabase.auth.signInWithIdToken({
-			provider: "google",
-			token: response.credential,
-		});
+const handleGoogleCredentialResponse = async (
+  response: GoogleCredentialResponse,
+) => {
+  try {
+    const { data, error } = await $supabase.auth.signInWithIdToken({
+      provider: "google",
+      token: response.credential,
+    });
 
-		if (error) throw error;
-		console.log("Signed in with Google One Tap");
-	} catch (error) {
-		console.error("Google One Tap sign in failed:", error);
-	}
+    if (error) throw error;
+    console.log("Signed in with Google One Tap");
+  } catch (error) {
+    console.error("Google One Tap sign in failed:", error);
+  }
 };
 
 // Cancel Google One Tap prompt
 const cancelGoogleOneTap = () => {
-	if ((window as any).google?.accounts?.id) {
-		(window as any).google.accounts.id.cancel();
-	}
+  window.google?.accounts?.id?.cancel();
 };
 
 // Watch for auth state changes to initialize Google One Tap
-watch([initialized, user], ([isInitialized, currentUser]) => {
-	if (isInitialized && !currentUser) {
-		// Only initialize if auth is ready and user is not signed in
-		initializeGoogleOneTap();
-	} else if (currentUser) {
-		// Cancel Google One Tap prompt if user signs in
-		cancelGoogleOneTap();
-	}
-}, { immediate: true });
+watch(
+  [initialized, user],
+  ([isInitialized, currentUser]) => {
+    if (isInitialized && !currentUser) {
+      // Only initialize if auth is ready and user is not signed in
+      initializeGoogleOneTap();
+    } else if (currentUser) {
+      // Cancel Google One Tap prompt if user signs in
+      cancelGoogleOneTap();
+    }
+  },
+  { immediate: true },
+);
 
 // Clean up on unmount
 onUnmounted(() => {
-	cancelGoogleOneTap();
+  cancelGoogleOneTap();
 });
 
 const beanStore = useBeanStore();
@@ -94,74 +120,74 @@ const brewMethodStore = useBrewMethodStore();
 const brewStore = useBrewStore();
 
 const stats = computed(() => ({
-	totalBrews: brewStore.brews.length,
-	totalBeans: beanStore.beans.length,
-	totalGrinders: grinderStore.grinders.length,
-	totalMethods: brewMethodStore.brewMethods.length,
+  totalBrews: brewStore.brews.length,
+  totalBeans: beanStore.beans.length,
+  totalGrinders: grinderStore.grinders.length,
+  totalMethods: brewMethodStore.brewMethods.length,
 }));
 
 const exportLoading = ref(false);
 
 const handleSignIn = async () => {
-	try {
-		await auth.signInWithGoogle();
-	} catch (error) {
-		console.error("Sign in failed:", error);
-	}
+  try {
+    await auth.signInWithGoogle();
+  } catch (error) {
+    console.error("Sign in failed:", error);
+  }
 };
 
 const handleSignOut = async () => {
-	try {
-		await auth.signOut();
-	} catch (error) {
-		console.error("Sign out failed:", error);
-	}
+  try {
+    await auth.signOut();
+  } catch (error) {
+    console.error("Sign out failed:", error);
+  }
 };
 
 const handleSyncNow = async () => {
-	try {
-		const { manualSync } = await import("~/composables/useReplication");
-		if (!user.value) {
-			console.error("No user authenticated");
-			return;
-		}
-		await manualSync(user.value);
-	} catch (error) {
-		console.error("Sync failed:", error);
-	}
+  try {
+    const { manualSync } = await import("~/composables/useReplication");
+    if (!user.value) {
+      console.error("No user authenticated");
+      return;
+    }
+    await manualSync(user.value);
+  } catch (error) {
+    console.error("Sync failed:", error);
+  }
 };
 
 const formatSyncTime = (timestamp: number | null) => {
-	if (!timestamp) return "Never";
-	const date = new Date(timestamp);
-	return date.toLocaleString();
+  if (!timestamp) return "Never";
+  const date = new Date(timestamp);
+  return date.toLocaleString();
 };
 
 const handleExport = async () => {
-	exportLoading.value = true;
-	try {
-		const data = {
-			beans: beanStore.beans,
-			grinders: grinderStore.grinders,
-			brewMethods: brewMethodStore.brewMethods,
-			brews: brewStore.brews,
-			exportedAt: new Date().toISOString(),
-		};
+  exportLoading.value = true;
+  try {
+    const data = {
+      beans: beanStore.beans,
+      grinders: grinderStore.grinders,
+      brewMethods: brewMethodStore.brewMethods,
+      brews: brewStore.brews,
+      exportedAt: new Date().toISOString(),
+    };
 
-		const blob = new Blob([JSON.stringify(data, null, 2)], {
-			type: "application/json",
-		});
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = `coffee-log-backup-${new Date().toISOString().split("T")[0]}.json`;
-		a.click();
-		URL.revokeObjectURL(url);
-	} catch (error) {
-		console.error("Export failed:", error);
-	} finally {
-		exportLoading.value = false;
-	}
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `coffee-log-backup-${new Date().toISOString().split("T")[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("Export failed:", error);
+  } finally {
+    exportLoading.value = false;
+  }
 };
 </script>
 

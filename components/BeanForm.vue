@@ -157,7 +157,9 @@ watch(
   () => props.initialBean,
   (newVal) => {
     // Clear all existing properties first to prevent RxDB internal properties from persisting
-    Object.keys(bean).forEach((key) => delete bean[key]);
+    for (const key of Object.keys(bean)) {
+      delete bean[key];
+    }
 
     if (newVal) {
       // Then assign new values

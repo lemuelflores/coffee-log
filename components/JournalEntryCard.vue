@@ -78,9 +78,12 @@ const emit = defineEmits<{
 const expandedNotes = ref(false);
 const itemMenu = ref<InstanceType<typeof Menu> | null>(null);
 
-watch(() => props.brew.id, () => {
-  expandedNotes.value = false;
-});
+watch(
+  () => props.brew.id,
+  () => {
+    expandedNotes.value = false;
+  },
+);
 
 const menuItems = computed(() => [
   {
@@ -107,7 +110,7 @@ const grinderStore = useGrinderStore();
 
 function formatShortDate(date: string | Date): string {
   const d = new Date(date);
-  if (isNaN(d.getTime())) {
+  if (Number.isNaN(d.getTime())) {
     return "Unknown";
   }
   return d.toLocaleDateString(undefined, {
@@ -118,7 +121,7 @@ function formatShortDate(date: string | Date): string {
 
 function formatTimePart(date: string | Date): string {
   const d = new Date(date);
-  if (isNaN(d.getTime())) {
+  if (Number.isNaN(d.getTime())) {
     return "";
   }
   return d.toLocaleTimeString(undefined, {
@@ -153,7 +156,9 @@ const getBeanName = (beanId: string | undefined): string => {
 
 const getMethodName = (methodId: string | undefined): string => {
   if (!methodId) return "Unknown Method";
-  const method = brewMethodStore.brewMethods.find((m) => m.id === String(methodId));
+  const method = brewMethodStore.brewMethods.find(
+    (m) => m.id === String(methodId),
+  );
   return method ? method.name : "Unknown Method";
 };
 
