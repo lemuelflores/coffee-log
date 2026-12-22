@@ -146,6 +146,7 @@ function confirmDelete(bean: Bean) {
     header: "Confirm Delete",
     icon: "pi pi-exclamation-triangle",
     acceptClass: "p-button-danger",
+    rejectClass: "p-button-secondary",
     accept: async () => {
       try {
         await beanStore.deleteBean(id);

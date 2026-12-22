@@ -491,9 +491,9 @@ export const components = {
         info: {
           background: "{sky.50}",
           borderColor: "{sky.200}",
-          color: "{sky.600}",
-          simple: { color: "{sky.600}" },
-          outlined: { color: "{sky.600}", borderColor: "{sky.600}" },
+          color: "{sky.700}",
+          simple: { color: "{sky.700}" },
+          outlined: { color: "{sky.700}", borderColor: "{sky.600}" },
           closeButton: {
             hoverBackground: "{sky.100}",
             focusRing: { color: "{sky.600}", shadow: "none" },
@@ -502,9 +502,9 @@ export const components = {
         success: {
           background: "{emerald.50}",
           borderColor: "{emerald.200}",
-          color: "{emerald.600}",
-          simple: { color: "{emerald.600}" },
-          outlined: { color: "{emerald.600}", borderColor: "{emerald.600}" },
+          color: "{emerald.700}",
+          simple: { color: "{emerald.700}" },
+          outlined: { color: "{emerald.700}", borderColor: "{emerald.600}" },
           closeButton: {
             hoverBackground: "{emerald.100}",
             focusRing: { color: "{emerald.600}", shadow: "none" },
@@ -513,9 +513,9 @@ export const components = {
         warn: {
           background: "{amber.50}",
           borderColor: "{amber.200}",
-          color: "{amber.600}",
-          simple: { color: "{amber.600}" },
-          outlined: { color: "{amber.600}", borderColor: "{amber.600}" },
+          color: "{amber.700}",
+          simple: { color: "{amber.700}" },
+          outlined: { color: "{amber.700}", borderColor: "{amber.600}" },
           closeButton: {
             hoverBackground: "{amber.100}",
             focusRing: { color: "{amber.600}", shadow: "none" },
@@ -562,7 +562,7 @@ export const components = {
         info: {
           background: "{sky.50}",
           borderColor: "{sky.200}",
-          color: "{sky.600}",
+          color: "{sky.700}",
           detailColor: "{text.muted.color}",
           shadow: "var(--shadow-lg)",
           closeButton: {
@@ -573,7 +573,7 @@ export const components = {
         success: {
           background: "{emerald.50}",
           borderColor: "{emerald.200}",
-          color: "{emerald.600}",
+          color: "{emerald.700}",
           detailColor: "{text.muted.color}",
           shadow: "var(--shadow-lg)",
           closeButton: {
@@ -584,7 +584,7 @@ export const components = {
         warn: {
           background: "{amber.50}",
           borderColor: "{amber.200}",
-          color: "{amber.600}",
+          color: "{amber.700}",
           detailColor: "{text.muted.color}",
           shadow: "var(--shadow-lg)",
           closeButton: {
@@ -595,7 +595,7 @@ export const components = {
         error: {
           background: "{rose.50}",
           borderColor: "{rose.200}",
-          color: "{rose.600}",
+          color: "{rose.700}",
           detailColor: "{text.muted.color}",
           shadow: "var(--shadow-lg)",
           closeButton: {

@@ -127,6 +127,7 @@ function confirmDelete(method: BrewMethod) {
     header: "Confirm Delete",
     icon: "pi pi-exclamation-triangle",
     acceptClass: "p-button-danger",
+    rejectClass: "p-button-secondary",
     accept: async () => {
       try {
         await store.deleteBrewMethod(id);
