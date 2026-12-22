@@ -384,11 +384,13 @@ export const components = {
       },
     },
     css: `
-      .p-button:not(.p-button-secondary):not(.p-button-text):not(.p-button-outlined):not(.p-button-danger):not(.p-button-link),
-      .p-button.p-button-primary,
-      .p-button-primary {
+      .p-button {
         box-shadow: var(--shadow-xs);
         font-size: 0.875rem;
+      }
+      .p-button-text,
+      .p-button-link {
+        box-shadow: none;
       }
     `,
   },
@@ -702,17 +704,10 @@ export const components = {
         );
         border-bottom: 1px solid var(--rule);
       }
-      .p-dialog-header .p-dialog-close-button.p-button {
-        background: var(--p-sky-100);
-        border: 1px solid var(--p-sky-200);
-        border-radius: var(--p-border-radius-lg);
-        color: var(--p-sky-600);
-        transition: background-color 150ms ease, color 150ms ease;
-      }
-      .p-dialog-header .p-dialog-close-button.p-button:not(:disabled):hover {
-        background: var(--p-sky-200);
-        border-color: var(--p-sky-200);
-        color: var(--p-sky-900);
+      .p-dialog-close-button {
+        --p-button-text-secondary-color: var(--p-sky-700);
+        --p-button-text-secondary-hover-background: var(--p-sky-100);
+        --p-button-text-secondary-active-background: var(--p-sky-200);
       }
       .p-dialog-footer {
         background: var(--p-dialog-background);
