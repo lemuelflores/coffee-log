@@ -93,22 +93,14 @@ const grinderStore = useGrinderStore();
 const brewMethodStore = useBrewMethodStore();
 const brewStore = useBrewStore();
 
-const stats = useState("data-stats", () => ({
-	totalBrews: 0,
-	totalBeans: 0,
-	totalGrinders: 0,
-	totalMethods: 0,
+const stats = computed(() => ({
+	totalBrews: brewStore.brews.length,
+	totalBeans: beanStore.beans.length,
+	totalGrinders: grinderStore.grinders.length,
+	totalMethods: brewMethodStore.brewMethods.length,
 }));
 
 const exportLoading = ref(false);
-
-// Load stats on mount
-onMounted(() => {
-	stats.value.totalBeans = beanStore.beans.length;
-	stats.value.totalGrinders = grinderStore.grinders.length;
-	stats.value.totalMethods = brewMethodStore.brewMethods.length;
-	stats.value.totalBrews = brewStore.brews.length;
-});
 
 const handleSignIn = async () => {
 	try {

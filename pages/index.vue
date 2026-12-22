@@ -302,12 +302,25 @@ const insightTabs: Array<{ id: InsightTab; label: string }> = [
 const activeInsight = ref<InsightTab>("ratings");
 
 function handleTabKeydown(event: KeyboardEvent, index: number) {
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  let nextIndex: number;
+  switch (event.key) {
+    case "ArrowLeft":
+      nextIndex = (index - 1 + insightTabs.length) % insightTabs.length;
+      break;
+    case "ArrowRight":
+      nextIndex = (index + 1) % insightTabs.length;
+      break;
+    case "Home":
+      nextIndex = 0;
+      break;
+    case "End":
+      nextIndex = insightTabs.length - 1;
+      break;
+    default:
+      return;
+  }
+
   event.preventDefault();
-  const nextIndex =
-    event.key === "ArrowRight"
-      ? (index + 1) % insightTabs.length
-      : (index - 1 + insightTabs.length) % insightTabs.length;
   const nextTab = insightTabs[nextIndex];
   activeInsight.value = nextTab.id;
   nextTick(() => {
