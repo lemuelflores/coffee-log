@@ -22,7 +22,7 @@
     </div>
 
     <!-- Loading State -->
-    <div v-if="loading" class="bg-white/90 rounded-2xl border border-slate-200/80 p-8 text-center shadow-sm">
+    <div v-if="brewStore.loading" class="bg-white/90 rounded-2xl border border-slate-200/80 p-8 text-center shadow-sm">
       <i class="pi pi-spin pi-spinner text-xl text-sky-600 mb-2" aria-hidden="true"></i>
       <p class="text-sm text-ink-muted">Loading brews...</p>
     </div>
@@ -83,7 +83,6 @@ const brewMethodStore = useBrewMethodStore();
 const brewStore = useBrewStore();
 const confirm = useConfirm();
 
-const loading = ref(false);
 const formLoading = ref(false);
 const showDialog = ref(false);
 const editingBrew = ref<Brew | null>(null);

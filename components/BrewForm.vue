@@ -86,7 +86,7 @@
     <FormField>
       <FloatLabel variant="on">
         <InputNumber
-          id="yield"
+          input-id="yield"
           v-model="brew.yield"
           class="w-full"
           :min="1"
@@ -166,7 +166,7 @@
     <FormField>
       <FloatLabel variant="on">
         <InputNumber
-          id="temperature"
+          input-id="temperature"
           v-model="brew.temperature"
           class="w-full"
           :min="60"

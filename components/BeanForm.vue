@@ -72,7 +72,7 @@
 
     <FormField>
       <FloatLabel variant="on">
-        <Datepicker
+        <DatePicker
           id="roastDate"
           v-model="bean.roastDate"
           dateFormat="dd/mm/yy"
