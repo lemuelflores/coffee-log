@@ -9,7 +9,7 @@
     >
       <div>
         <h3
-          class="font-display font-semibold text-[#1e2430]"
+          class="font-display font-semibold text-ink"
           :class="props.small ? 'text-base' : 'text-lg'"
         >{{ props.title }}</h3>
       </div>
@@ -21,7 +21,7 @@
 
     <div :class="props.small ? 'mt-2 text-left' : 'mt-2 text-left md:text-center'">
       <p
-        class="font-medium text-[#1e2430] tabular-nums"
+        class="font-medium text-ink tabular-nums"
         :class="props.small ? 'text-xl' : 'text-2xl md:text-3xl'"
       >{{ props.value }}</p>
     </div>

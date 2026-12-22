@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-50 glass-header text-[#241b29]">
+  <header class="sticky top-0 z-50 glass-header text-ink">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
       <NuxtLink
         to="/"
@@ -22,7 +22,7 @@
             <path d="M8 20h8" />
           </svg>
         </span>
-        <span class="font-display text-lg font-bold tracking-tight text-[#241b29]">
+        <span class="font-display text-lg font-bold tracking-tight text-ink">
           Coffee Log
         </span>
       </NuxtLink>

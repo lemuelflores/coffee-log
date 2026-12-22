@@ -3,8 +3,8 @@
     <div v-if="icon" class="w-11 h-11 mx-auto mb-3 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800">
       <i :class="`${icon} text-base`"></i>
     </div>
-    <h2 class="text-sm font-semibold text-[#241b29]">{{ title }}</h2>
-    <p class="text-sm text-[#6c5e75] mt-1 mb-4 max-w-xs mx-auto">{{ description }}</p>
+    <h2 class="text-sm font-semibold text-ink">{{ title }}</h2>
+    <p class="text-sm text-ink-subtle mt-1 mb-4 max-w-xs mx-auto">{{ description }}</p>
     <Button
       v-if="action"
       :label="action.label"

@@ -2,15 +2,15 @@
   <MyCard class="card-vibrant-hover flex flex-col justify-between">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0 flex-1">
-        <h3 class="text-base font-semibold text-[#1e2430] truncate">{{ props.method.name }}</h3>
-        <p v-if="props.method.description" class="text-xs text-[#526075] mt-1 leading-relaxed">{{ props.method.description }}</p>
+        <h3 class="text-base font-semibold text-ink truncate">{{ props.method.name }}</h3>
+        <p v-if="props.method.description" class="text-xs text-ink-muted mt-1 leading-relaxed">{{ props.method.description }}</p>
       </div>
       <div class="shrink-0 flex items-center">
         <Menu ref="itemMenu" :model="menuItems" :popup="true" />
         <Button
           icon="pi pi-ellipsis-v"
           aria-label="Method actions"
-          class="p-button-text p-button-rounded p-button-sm text-[#64748b] hover:text-sky-700 hover:bg-sky-50 h-8 w-8"
+          class="p-button-text p-button-rounded p-button-sm text-ink-subtle hover:text-sky-700 hover:bg-sky-50 h-8 w-8"
           @click="toggleItemMenu"
         />
       </div>

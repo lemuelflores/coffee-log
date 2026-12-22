@@ -13,7 +13,7 @@
         :class="[
           route.path === item.path
             ? 'bg-gradient-to-r from-sky-200/75 to-sky-100/90 text-sky-900'
-            : 'text-[#5b6474] hover:text-[#1e2430]'
+            : 'text-ink-muted hover:text-ink'
         ]"
       >
         <i :class="item.icon" class="text-base leading-none" aria-hidden="true"></i>

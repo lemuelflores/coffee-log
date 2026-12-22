@@ -4,10 +4,10 @@
     <section class="mb-6">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div class="min-w-0 flex-1 basis-48">
-          <h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#241b29] leading-tight">
+          <h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-ink leading-tight">
             Your Brews
           </h1>
-          <p class="text-sm text-[#6c5e75] mt-0.5 tabular-nums">
+          <p class="text-sm text-ink-subtle mt-0.5 tabular-nums">
             <template v-if="brewStore.brews.length > 0">
               {{ brewStore.brews.length }}
               {{ brewStore.brews.length === 1 ? "brew" : "brews" }} logged
@@ -43,7 +43,7 @@
           </div>
           <p
             class="mt-2 text-sm sm:text-base font-semibold truncate"
-            :class="favoriteBean ? 'text-[#241b29]' : 'text-pink-900/40'"
+            :class="favoriteBean ? 'text-ink' : 'text-pink-900/40'"
           >
             {{ favoriteBean ? favoriteBean.name : "None yet" }}
           </p>
@@ -67,7 +67,7 @@
           </div>
           <p
             class="mt-2 text-sm sm:text-base font-semibold truncate"
-            :class="favoriteMethod ? 'text-[#1e2430]' : 'text-sky-900/40'"
+            :class="favoriteMethod ? 'text-ink' : 'text-sky-900/40'"
           >
             {{ favoriteMethod ? favoriteMethod.name : "None yet" }}
           </p>
@@ -84,7 +84,7 @@
     <!-- Recent Brews -->
     <section class="mb-6">
       <div class="flex items-center justify-between gap-3 mb-3">
-        <h2 class="text-base sm:text-lg font-bold text-[#241b29]">
+        <h2 class="text-base sm:text-lg font-bold text-ink">
           Recent Brews
         </h2>
         <NuxtLink
@@ -102,7 +102,7 @@
         class="bg-white/90 rounded-2xl border border-slate-200/80 p-8 text-center shadow-sm"
       >
         <i class="pi pi-spin pi-spinner text-xl text-sky-600 mb-2" aria-hidden="true"></i>
-        <p class="text-sm text-[#5b4e63]">Loading recent brews…</p>
+        <p class="text-sm text-ink-muted">Loading recent brews…</p>
       </div>
 
       <!-- Brew List -->
@@ -132,8 +132,8 @@
         >
           <i class="pi pi-book text-base"></i>
         </div>
-        <h3 class="text-sm font-semibold text-[#241b29]">No brews logged yet</h3>
-        <p class="text-sm text-[#6c5e75] mt-1 mb-4 max-w-xs mx-auto">
+        <h3 class="text-sm font-semibold text-ink">No brews logged yet</h3>
+        <p class="text-sm text-ink-subtle mt-1 mb-4 max-w-xs mx-auto">
           Record a brew to track your recipes, ratings, and flavor trends.
         </p>
         <Button as-child class="max-w-full" v-slot="slotProps">
@@ -148,7 +148,7 @@
     <!-- Brew Insights -->
     <section>
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3">
-        <h2 class="text-base sm:text-lg font-bold text-[#241b29]">
+        <h2 class="text-base sm:text-lg font-bold text-ink">
           Brew Insights
         </h2>
 
@@ -170,7 +170,7 @@
             :class="[
               activeInsight === tab.id
                 ? 'bg-white text-sky-900 font-semibold shadow-xs'
-                : 'text-[#5b6474] hover:text-[#1e2430]'
+                : 'text-ink-muted hover:text-ink'
             ]"
             @click="activeInsight = tab.id"
             @keydown="handleTabKeydown($event, index)"
@@ -191,13 +191,13 @@
           <template v-if="ratingData.labels.length > 0">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
               <div>
-                <p class="text-xs font-medium text-[#6c5e75]">Average rating</p>
-                <p class="text-xl font-bold text-[#241b29] tabular-nums">
+                <p class="text-xs font-medium text-ink-subtle">Average rating</p>
+                <p class="text-xl font-bold text-ink tabular-nums">
                   {{ averageRating !== null ? averageRating.toFixed(1) : "—" }}
-                  <span class="text-sm font-normal text-[#786b82]">/ 5</span>
+                  <span class="text-sm font-normal text-ink-subtle">/ 5</span>
                 </p>
               </div>
-              <p class="text-xs text-[#786b82] tabular-nums">
+              <p class="text-xs text-ink-subtle tabular-nums">
                 Last {{ ratingData.labels.length }}
                 {{ ratingData.labels.length === 1 ? "month" : "months" }}
               </p>
@@ -207,8 +207,8 @@
             </div>
           </template>
           <div v-else class="py-8 text-center">
-            <p class="text-sm font-semibold text-[#241b29]">No rating history yet</p>
-            <p class="text-xs text-[#6c5e75] mt-1">
+            <p class="text-sm font-semibold text-ink">No rating history yet</p>
+            <p class="text-xs text-ink-subtle mt-1">
               Rate your brews to follow quality over time.
             </p>
           </div>
@@ -224,12 +224,12 @@
           <template v-if="flavorData.labels.length > 0">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
               <div>
-                <p class="text-xs font-medium text-[#6c5e75]">Top tasting notes</p>
-                <p class="text-sm font-semibold text-[#241b29] mt-0.5">
+                <p class="text-xs font-medium text-ink-subtle">Top tasting notes</p>
+                <p class="text-sm font-semibold text-ink mt-0.5">
                   {{ flavorData.labels.slice(0, 3).join(" · ") }}
                 </p>
               </div>
-              <p class="text-xs text-[#786b82] tabular-nums">
+              <p class="text-xs text-ink-subtle tabular-nums">
                 {{ flavorData.labels.length }} notes tracked
               </p>
             </div>
@@ -240,8 +240,8 @@
             </div>
           </template>
           <div v-else class="py-8 text-center">
-            <p class="text-sm font-semibold text-[#241b29]">No flavor notes yet</p>
-            <p class="text-xs text-[#6c5e75] mt-1">
+            <p class="text-sm font-semibold text-ink">No flavor notes yet</p>
+            <p class="text-xs text-ink-subtle mt-1">
               Add flavor descriptors to your beans to map your taste profile.
             </p>
           </div>
@@ -257,12 +257,12 @@
           <template v-if="methodData.labels.length > 0">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
               <div>
-                <p class="text-xs font-medium text-[#6c5e75]">Most brewed</p>
-                <p class="text-sm font-semibold text-[#241b29] mt-0.5 tabular-nums">
+                <p class="text-xs font-medium text-ink-subtle">Most brewed</p>
+                <p class="text-sm font-semibold text-ink mt-0.5 tabular-nums">
                   {{ topMethodSummary }}
                 </p>
               </div>
-              <p class="text-xs text-[#786b82] tabular-nums">
+              <p class="text-xs text-ink-subtle tabular-nums">
                 {{ methodData.labels.length }}
                 {{ methodData.labels.length === 1 ? "method" : "methods" }}
               </p>
@@ -272,8 +272,8 @@
             </div>
           </template>
           <div v-else class="py-8 text-center">
-            <p class="text-sm font-semibold text-[#241b29]">No brew methods yet</p>
-            <p class="text-xs text-[#6c5e75] mt-1">
+            <p class="text-sm font-semibold text-ink">No brew methods yet</p>
+            <p class="text-xs text-ink-subtle mt-1">
               Log a few brews to see which drippers and brewers you reach for most.
             </p>
           </div>

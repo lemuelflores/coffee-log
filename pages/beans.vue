@@ -2,8 +2,8 @@
   <div class="min-h-full">
     <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
       <div class="min-w-0 flex-1 basis-48">
-        <h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#241b29] leading-tight">Beans</h1>
-        <p class="text-sm text-[#6c5e75] mt-0.5 tabular-nums">
+        <h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-ink leading-tight">Beans</h1>
+        <p class="text-sm text-ink-subtle mt-0.5 tabular-nums">
           <template v-if="beans.length">{{ beans.length }} {{ beans.length === 1 ? "bean" : "beans" }} tracked</template>
           <template v-else>Origins, roasters, and tasting notes.</template>
         </p>
@@ -13,15 +13,15 @@
 
     <div v-if="loading" class="bg-white/90 rounded-2xl border border-slate-200/80 p-8 text-center shadow-sm">
       <i class="pi pi-spin pi-spinner text-xl text-sky-600 mb-2" aria-hidden="true"></i>
-      <p class="text-sm text-[#5b4e63]">Loading beans...</p>
+      <p class="text-sm text-ink-muted">Loading beans...</p>
     </div>
 
     <div v-else-if="beans.length === 0" class="bg-white/90 rounded-2xl border border-slate-200/80 px-6 py-8 text-center shadow-sm">
       <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800" aria-hidden="true">
         <i class="pi pi-box text-base"></i>
       </div>
-      <h2 class="text-sm font-semibold text-[#241b29]">No Coffee Beans Yet</h2>
-      <p class="text-sm text-[#6c5e75] mt-1 mb-4 max-w-xs mx-auto">Start tracking your coffee beans to build your collection.</p>
+      <h2 class="text-sm font-semibold text-ink">No Coffee Beans Yet</h2>
+      <p class="text-sm text-ink-subtle mt-1 mb-4 max-w-xs mx-auto">Start tracking your coffee beans to build your collection.</p>
       <Button label="Add Your First Bean" icon="pi pi-plus" class="p-button-primary" @click="openDialog()" />
     </div>
 

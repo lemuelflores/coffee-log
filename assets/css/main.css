@@ -1,12 +1,18 @@
 @import "tailwindcss";
 @import "tailwindcss-primeui";
 @import "primeicons/primeicons.css";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
   --font-display: "Figtree", system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* App semantic colors (PrimeVue --p-primary-* and --p-surface-* utilities come from tailwindcss-primeui) */
+  --color-paper: #fcfbfd;
+  --color-surface-subtle: #f4f8fc;
+  --color-ink: #1e2430;
+  --color-ink-muted: #526075;
+  --color-ink-subtle: #64748b;
+  --color-bar: #fcfdff;
 
   /* Soft cotton-candy ambient shadows */
   --shadow-xs: 0 1px 2px 0 rgba(36, 27, 41, 0.04);
@@ -17,38 +23,12 @@
   --shadow-lg: 0 12px 28px -6px rgba(219, 39, 119, 0.12), 0 6px 12px -4px
     rgba(14, 165, 233, 0.08);
   --shadow-xl: 0 20px 32px -8px rgba(36, 27, 41, 0.12);
-  --shadow-2xl: 0 24px 48px -12px rgba(36, 27, 41, 0.16);
   --shadow-glow: 0 4px 16px -4px rgba(219, 39, 119, 0.14), 0 2px 8px -2px
     rgba(14, 165, 233, 0.1);
 }
 
 :root {
-  --candy-paper: #fcfbfd;
-  --candy-surface: rgba(255, 255, 255, 0.9);
-  --candy-surface-solid: #ffffff;
-  --candy-surface-subtle: #f4f8fc;
-  --candy-ink: #1e2430;
-  --candy-ink-muted: #526075;
-  --candy-ink-subtle: #64748b;
-  --candy-rule: rgba(148, 163, 184, 0.24);
-  --candy-rule-sky: rgba(125, 211, 252, 0.38);
-  --candy-rule-strong: rgba(56, 189, 248, 0.45);
-  --candy-pink: #ec4899;
-  --candy-pink-soft: #fdf2f8;
-  --candy-pink-border: #fbcfe8;
-  --candy-sky: #0284c7;
-  --candy-sky-bright: #38bdf8;
-  --candy-sky-soft: #e0f2fe;
-  --candy-sky-border: #bae6fd;
-  --candy-wash-pink: rgba(251, 207, 232, 0.37);
-  --candy-wash-sky: rgba(125, 211, 252, 0.32);
-  --candy-wash-sky-soft: rgba(186, 230, 253, 0.24);
-  --candy-wash-mint: rgba(209, 250, 229, 0.19);
-  --candy-dialog-mask: rgba(15, 23, 42, 0.28);
-  --btn-bg: #14b5eb;
-  --btn-hover-bg: #12a3d3;
-  --btn-border: #14aee1;
-  --btn-ink: #ffffff;
+  --rule: color-mix(in srgb, var(--p-slate-400) 24%, transparent);
 }
 
 @layer base {
@@ -57,87 +37,57 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--candy-rule);
+    border-color: var(--rule);
   }
 
-  html {
-    background-color: var(--candy-paper);
-    color: var(--candy-ink);
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
   body {
     margin: 0;
-    background-color: var(--candy-paper);
-    color: var(--candy-ink);
-    font-family: var(--font-sans);
   }
 
   :focus-visible {
-    outline: 2px solid var(--candy-sky);
+    outline: 2px solid var(--p-sky-600);
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  :root {
-    --p-dialog-title-font-size: 1rem;
-    --p-dialog-header-padding: var(--p-overlay-modal-padding)
-      var(--p-overlay-modal-padding) calc(var(--p-overlay-modal-padding) * 0.5);
-    --p-dialog-content-padding: calc(var(--p-overlay-modal-padding) * 0.5)
-      var(--p-overlay-modal-padding);
-    --p-dialog-footer-padding: calc(var(--p-overlay-modal-padding) * 0.5)
-      var(--p-overlay-modal-padding) var(--p-overlay-modal-padding);
-  }
-
   .p-dialog {
-    background: var(--candy-surface-solid);
-    border: 1px solid var(--candy-sky-border);
-    border-radius: 1rem;
-    box-shadow: var(--shadow-xl);
     overflow: hidden;
   }
 
   .p-dialog-header {
     background: linear-gradient(
       90deg,
-      rgba(224, 242, 254, 0.85) 0%,
-      rgba(253, 242, 248, 0.7) 100%
+      color-mix(in srgb, var(--p-sky-100) 85%, transparent) 0%,
+      color-mix(in srgb, var(--p-pink-50) 70%, transparent) 100%
     );
-    border-bottom: 1px solid var(--candy-rule);
-  }
-
-  .p-dialog-title {
-    color: var(--candy-ink);
-    font-weight: 600;
+    border-bottom: 1px solid var(--rule);
   }
 
   .p-dialog-header-close {
-    background: var(--candy-sky-soft);
-    border: 1px solid var(--candy-sky-border);
-    border-radius: 0.5rem;
-    color: var(--candy-sky);
+    background: var(--p-sky-100);
+    border: 1px solid var(--p-sky-200);
+    border-radius: var(--p-border-radius-lg);
+    color: var(--p-sky-600);
     transition: background-color 150ms ease, color 150ms ease;
   }
 
   .p-dialog-header-close:hover {
-    background: var(--candy-sky-border);
-    color: #0c4a6e;
-  }
-
-  .p-dialog-content {
-    color: var(--candy-ink);
-    background: var(--candy-surface-solid);
-  }
-
-  .p-dialog-mask {
-    background: var(--candy-dialog-mask);
+    background: var(--p-sky-200);
+    color: var(--p-sky-900);
   }
 
   .p-dialog-footer {
-    background: var(--candy-surface-solid);
-    border-top: 1px solid var(--candy-rule);
+    background: var(--p-dialog-background);
+    border-top: 1px solid var(--rule);
   }
 
   .card-vibrant-hover {
@@ -145,7 +95,7 @@
   }
 
   .card-vibrant-hover:hover {
-    border-color: var(--candy-rule-strong);
+    border-color: color-mix(in srgb, var(--p-sky-400) 45%, transparent);
     box-shadow: var(--shadow-md);
   }
 }
@@ -155,63 +105,19 @@
   ):not(.p-button-danger):not(.p-button-link),
 .p-button.p-button-primary,
 .p-button-primary {
-  background: var(--btn-bg);
-  border-color: var(--btn-border);
-  color: var(--btn-ink);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  padding: 0.525rem 0.9rem;
+  box-shadow: var(--shadow-xs);
   font-size: 0.875rem;
   font-weight: 500;
-  border-radius: 0.625rem;
-  transition: background-color 150ms ease, border-color 150ms ease, transform
-    120ms ease;
-}
-
-.p-button:not(.p-button-secondary):not(.p-button-text):not(
-    .p-button-outlined
-  ):not(.p-button-danger):not(.p-button-link):hover,
-.p-button.p-button-primary:hover,
-.p-button-primary:hover {
-  background: var(--btn-hover-bg);
-  border-color: var(--btn-border);
-  color: var(--btn-ink);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-}
-
-/* 5/10 Cotton-candy surfaces (preserving utility names for non-home routes) */
-@utility glass-card {
-  background: var(--candy-surface);
-  border: 1px solid var(--candy-rule);
-  box-shadow: var(--shadow-sm);
-}
-
-@utility glass-icon {
-  background: linear-gradient(
-    135deg,
-    rgba(224, 242, 254, 0.92) 0%,
-    rgba(252, 231, 243, 0.82) 100%
-  );
-  border: 1px solid var(--candy-sky-border);
 }
 
 @utility glass-header {
-  background: #fcfdff;
-  border-bottom: 1px solid var(--candy-rule);
+  background: var(--color-bar);
+  border-bottom: 1px solid var(--rule);
 }
 
 @utility glass-nav {
-  background: #fcfdff;
-  border-top: 1px solid var(--candy-rule);
-}
-
-@utility glass-card-vibrant {
-  background: var(--candy-surface);
-  border: 1px solid var(--candy-rule);
-  box-shadow: var(--shadow-sm);
-}
-
-@utility tabular-nums {
-  font-variant-numeric: tabular-nums;
+  background: var(--color-bar);
+  border-top: 1px solid var(--rule);
 }
 
 @media (prefers-reduced-motion: reduce) {
