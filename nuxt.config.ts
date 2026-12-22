@@ -96,7 +96,7 @@ export default defineNuxtConfig({
             },
           ],
         },
-        workbox: {
+        generateSW: {
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
