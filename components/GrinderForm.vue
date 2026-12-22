@@ -76,27 +76,33 @@ import { minLength, required } from "@vuelidate/validators";
 import type { FormValues } from "~/types";
 import type { Grinder } from "~/types/index";
 
+type GrinderFields = Pick<
+  FormValues<Grinder>,
+  "id" | "name" | "brand" | "type" | "burr"
+>;
+
 interface Props {
-  initialGrinder?: FormValues<Grinder>;
+  initialGrinder?: GrinderFields;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   initialGrinder: () => ({
+    id: null,
     name: "",
     brand: "",
     type: "",
-    burr: "",
+    burr: null,
   }),
 });
 
 const emit = defineEmits(["submit", "cancel"]);
 
-const grinder = reactive<FormValues<Grinder>>({
-  id: props.initialGrinder?.id,
+const grinder = reactive<GrinderFields>({
+  id: props.initialGrinder?.id ?? null,
   name: props.initialGrinder?.name || "",
   brand: props.initialGrinder?.brand || "",
   type: props.initialGrinder?.type || "",
-  burr: props.initialGrinder?.burr || "",
+  burr: props.initialGrinder?.burr ?? null,
 });
 
 watch(
@@ -107,7 +113,7 @@ watch(
       grinder.name = newVal.name || "";
       grinder.brand = newVal.brand || "";
       grinder.type = newVal.type || "";
-      grinder.burr = newVal.burr || "";
+      grinder.burr = newVal.burr ?? null;
       v$.value.$reset();
     }
   },

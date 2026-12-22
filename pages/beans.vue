@@ -79,14 +79,13 @@ const beans = computed(() => beanStore.beans);
 
 function openDialog(bean: Bean | null = null) {
   if (bean?.id) {
-    // Manually copy properties to avoid RxDB internal properties like deleted$
     editingBean.value = {
       id: bean.id,
       name: bean.name,
       roaster: bean.roaster,
       origin: bean.origin,
       process: bean.process,
-      roastDate: bean.roastDate ? new Date(bean.roastDate) : null,
+      roastDate: bean.roastDate ?? null,
       roastLevel: bean.roastLevel,
       flavor: bean.flavor,
       notes: bean.notes,
@@ -117,7 +116,6 @@ async function handleFormSubmit(bean: Bean) {
     if (bean.id) {
       await beanStore.updateBean(bean);
     } else {
-      // Clean the object to ensure no RxDB internal properties or ID are passed
       const newBeanData = {
         name: bean.name,
         roaster: bean.roaster,

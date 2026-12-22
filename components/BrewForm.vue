@@ -3,7 +3,7 @@
     <FormField>
       <FloatLabel variant="on">
         <DatePicker
-          id="date"
+          input-id="date"
           v-model="dateValue"
           dateFormat="dd/mm/yy"
           class="w-full"
@@ -439,10 +439,7 @@ async function handleSubmit() {
   const date = dateValue.value;
   if (!isValid || !date) return;
 
-  emit(
-    "submit",
-    JSON.parse(JSON.stringify({ ...brew, date: date.toISOString() })),
-  );
+  emit("submit", { ...brew, date: date.toISOString() });
 }
 
 defineExpose({

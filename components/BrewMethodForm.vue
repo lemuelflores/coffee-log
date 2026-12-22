@@ -36,8 +36,13 @@ import { required } from "@vuelidate/validators";
 import type { FormValues } from "~/types";
 import type { BrewMethod } from "~/types/index";
 
+type BrewMethodFields = Pick<
+  FormValues<BrewMethod>,
+  "id" | "name" | "description"
+>;
+
 interface Props {
-  methodToEdit?: FormValues<BrewMethod> | null;
+  methodToEdit?: BrewMethodFields | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -46,8 +51,8 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits(["saved", "closed"]);
 
-const method = reactive<FormValues<BrewMethod>>({
-  id: undefined,
+const method = reactive<BrewMethodFields>({
+  id: null,
   name: "",
   description: null,
 });
@@ -58,13 +63,13 @@ const rules = {
 
 const v$ = useVuelidate(rules, method);
 
-const setupForm = (data: FormValues<BrewMethod> | null) => {
+const setupForm = (data: BrewMethodFields | null) => {
   if (data) {
     method.id = data.id;
     method.name = data.name || "";
     method.description = data.description;
   } else {
-    method.id = undefined;
+    method.id = null;
     method.name = "";
     method.description = null;
   }

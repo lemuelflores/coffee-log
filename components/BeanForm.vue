@@ -73,8 +73,8 @@
     <FormField>
       <FloatLabel variant="on">
         <DatePicker
-          id="roastDate"
-          v-model="bean.roastDate"
+          input-id="roastDate"
+          v-model="roastDateValue"
           dateFormat="dd/mm/yy"
           class="w-full"
           :maxDate="new Date()"
@@ -127,6 +127,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   initialBean: () => ({
+    id: null,
     name: "",
     roaster: "",
     origin: "",
@@ -136,13 +137,48 @@ const props = withDefaults(defineProps<Props>(), {
     flavor: "",
     notes: "",
     rating: null,
+    updatedAt: null,
+    _deleted: null,
   }),
 });
 
 const emit = defineEmits(["submit", "cancel"]);
 
-const bean = reactive<FormValues<Bean>>({
-  ...props.initialBean,
+const bean = reactive(beanFields(props.initialBean));
+
+function beanFields(newVal: FormValues<Bean>): FormValues<Bean> {
+  return {
+    id: newVal.id,
+    name: newVal.name,
+    roaster: newVal.roaster,
+    origin: newVal.origin,
+    process: newVal.process,
+    roastDate: newVal.roastDate,
+    roastLevel: newVal.roastLevel,
+    flavor: newVal.flavor,
+    notes: newVal.notes,
+    rating: newVal.rating,
+    updatedAt: newVal.updatedAt,
+    _deleted: newVal._deleted,
+  };
+}
+
+function assignBean(newVal: FormValues<Bean>) {
+  Object.assign(bean, beanFields(newVal));
+}
+
+const roastDateValue = computed({
+  get: () => {
+    if (!bean.roastDate) return null;
+    const date = new Date(bean.roastDate);
+    return Number.isNaN(date.getTime()) ? null : date;
+  },
+  set: (value: Date | null) => {
+    bean.roastDate =
+      value instanceof Date && !Number.isNaN(value.getTime())
+        ? value.toISOString()
+        : null;
+  },
 });
 
 // Handle rating separately since PrimeVue Rating doesn't accept null
@@ -156,28 +192,7 @@ const ratingValue = computed({
 watch(
   () => props.initialBean,
   (newVal) => {
-    // Clear all existing properties first to prevent RxDB internal properties from persisting
-    for (const key of Object.keys(bean)) {
-      delete bean[key];
-    }
-
-    if (newVal) {
-      // Then assign new values
-      Object.assign(bean, newVal);
-    } else {
-      // Reset to defaults if no initialBean is provided (Add mode)
-      Object.assign(bean, {
-        name: "",
-        roaster: "",
-        origin: "",
-        process: "",
-        roastDate: null,
-        roastLevel: "",
-        flavor: "",
-        notes: "",
-        rating: null,
-      });
-    }
+    assignBean(newVal);
     v$.value.$reset();
   },
   { deep: true },
@@ -211,10 +226,7 @@ async function handleSubmit() {
   const isValid = await v$.value.$validate();
 
   if (isValid) {
-    // Use JSON serialization to create a completely plain object
-    // This thoroughly removes all Vue reactivity that could conflict with RxDB
-    const plainBean = JSON.parse(JSON.stringify(bean));
-    emit("submit", plainBean);
+    emit("submit", { ...bean });
   }
 }
 
