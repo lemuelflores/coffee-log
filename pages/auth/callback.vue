@@ -1,27 +1,16 @@
 <script lang="ts" setup>
-/**
- * OAuth Callback Page
- *
- * This page handles the redirect from Google OAuth after sign-in.
- * Supabase handles the OAuth flow automatically, so we just need to
- * wait for the session to be established and then redirect to settings.
- */
+import { until } from "@vueuse/core";
 
 const auth = useAuth();
 const router = useRouter();
 
 onMounted(async () => {
-	// Wait a moment for Supabase to process the OAuth callback
-	await new Promise((resolve) => setTimeout(resolve, 500));
-
-	// Check if user is authenticated
-	if (auth.user.value) {
-		// Redirect to settings page
-		await router.push("/settings");
-	} else {
-		// If not authenticated, redirect to home
-		await router.push("/");
-	}
+  const initialized = await until(auth.initialized).toBe(true, {
+    timeout: 5000,
+  });
+  await router.replace(
+    initialized && auth.isAuthenticated.value ? "/settings" : "/",
+  );
 });
 </script>
 

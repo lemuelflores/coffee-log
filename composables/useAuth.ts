@@ -1,5 +1,4 @@
 import type { User } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { startReplication, stopReplication } from "./useReplication";
 
 /**
@@ -7,11 +6,21 @@ import { startReplication, stopReplication } from "./useReplication";
  * Handles Google OAuth sign-in, sign-out, and auth state management
  */
 export const useAuth = () => {
-  const { $supabase } = useNuxtApp();
+  const nuxtApp = useNuxtApp();
+  const { $supabase } = nuxtApp;
   const user = useState<User | null>("auth-user", () => null);
   const loading = useState<boolean>("auth-loading", () => false);
   const initialized = useState<boolean>("auth-initialized", () => false);
   const error = useState<string | null>("auth-error", () => null);
+
+  function startSessionReplication(sessionUser: User) {
+    void nuxtApp
+      .runWithContext(() => startReplication(sessionUser))
+      .catch((err: unknown) => {
+        error.value =
+          err instanceof Error ? err.message : "Sync startup failed";
+      });
+  }
 
   /**
    * Initialize authentication state
@@ -29,29 +38,25 @@ export const useAuth = () => {
       } = await $supabase.auth.getSession();
 
       if (sessionError) throw sessionError;
-      user.value = session?.user || null;
+      user.value = session?.user ?? null;
 
-      // Start replication if user is already authenticated
-      if (user.value) {
-        await startReplication(user.value);
-      }
-
-      // Listen for auth state changes
       const {
         data: { subscription },
-      } = $supabase.auth.onAuthStateChange(async (event, session) => {
-        user.value = session?.user || null;
+      } = $supabase.auth.onAuthStateChange((event, session) => {
+        // getSession owns startup for the initial session.
+        if (event === "INITIAL_SESSION") return;
+        user.value = session?.user ?? null;
 
-        // Start/stop replication based on auth state
-        if (
-          (event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
-          session?.user
-        ) {
-          await startReplication(session.user);
+        if (event === "SIGNED_IN" && session?.user) {
+          startSessionReplication(session.user);
         } else if (event === "SIGNED_OUT") {
-          stopReplication();
+          nuxtApp.runWithContext(stopReplication);
         }
       });
+
+      if (session?.user) {
+        startSessionReplication(session.user);
+      }
 
       // Return cleanup function
       return () => {

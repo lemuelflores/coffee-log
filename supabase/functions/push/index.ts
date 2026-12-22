@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import * as jose from "jsr:@panva/jose@6";
 import { Pool } from "jsr:@bartlomieju/postgres";
+import * as jose from "jsr:@panva/jose@6";
 
 // CORS headers
 const corsHeaders = {
@@ -10,11 +10,13 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+const supabaseUrl = Deno.env.get("SUPABASE_URL");
+if (!supabaseUrl) throw new Error("SUPABASE_URL is not configured");
 const SUPABASE_JWT_ISSUER =
-  Deno.env.get("SB_JWT_ISSUER") ?? Deno.env.get("SUPABASE_URL") + "/auth/v1";
+  Deno.env.get("SB_JWT_ISSUER") ?? `${supabaseUrl}/auth/v1`;
 
 const SUPABASE_JWT_KEYS = jose.createRemoteJWKSet(
-  new URL(Deno.env.get("SUPABASE_URL")! + "/auth/v1/.well-known/jwks.json"),
+  new URL(`${supabaseUrl}/auth/v1/.well-known/jwks.json`),
 );
 
 const ALLOWED_TABLES = ["beans", "grinders", "brew_methods", "brews"];
@@ -25,8 +27,8 @@ function getAuthToken(req: Request) {
     throw new Error("Missing authorization header");
   }
   const [bearer, token] = authHeader.split(" ");
-  if (bearer !== "Bearer") {
-    throw new Error(`Auth header is not 'Bearer {token}'`);
+  if (bearer !== "Bearer" || !token) {
+    throw new Error("Auth header is not 'Bearer {token}'");
   }
   return token;
 }
@@ -42,37 +44,23 @@ const FIELD_MAPPINGS: Record<string, Record<string, string>> = {
 };
 
 // Convert camelCase to snake_case with optional field remapping
-function toSnakeCase(obj: any, table: string = ""): any {
-  if (obj === null || typeof obj !== "object") return obj;
-
-  if (obj instanceof Date) {
-    return obj.toISOString();
-  }
-
-  if (Array.isArray(obj)) {
-    return obj.map((item) => toSnakeCase(item, table));
-  }
-
-  const result: any = {};
+function toSnakeCase(obj: object, table: string): Record<string, unknown> {
   const tableMappings = FIELD_MAPPINGS[table] || {};
 
-  for (const [key, value] of Object.entries(obj)) {
-    // Check if there's a specific mapping for this field in this table
-    const targetKey = tableMappings[key] || key;
-
-    // Convert to snake_case if the target key has uppercase letters
-    const snakeKey = targetKey.replace(
-      /[A-Z]/g,
-      (letter) => `_${letter.toLowerCase()}`,
-    );
-
-    result[snakeKey] = toSnakeCase(value, table);
-  }
-  return result;
+  return Object.fromEntries(
+    Object.entries(obj).map(([key, value]) => {
+      const targetKey = tableMappings[key] || key;
+      const snakeKey = targetKey.replace(
+        /[A-Z]/g,
+        (letter) => `_${letter.toLowerCase()}`,
+      );
+      return [snakeKey, value];
+    }),
+  );
 }
 
 // Convert snake_case to camelCase with optional field remapping
-function toCamelCase(obj: any, table: string = ""): any {
+function toCamelCase(obj: unknown, table: string): unknown {
   if (obj === null || typeof obj !== "object") return obj;
 
   if (obj instanceof Date) {
@@ -83,14 +71,15 @@ function toCamelCase(obj: any, table: string = ""): any {
     return obj.map((item) => toCamelCase(item, table));
   }
 
-  const result: any = {};
-  const tableMappings = FIELD_MAPPINGS[table] || {};
+  const result: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(obj)) {
-    // Check if there's a specific mapping for this field in this table
-    const targetKey = tableMappings[key] || key;
+    if (key === "deleted") {
+      result._deleted = Boolean(value);
+      continue;
+    }
 
-    // Convert to camelCase if the target key has underscores
+    const targetKey = table === "brews" && key === "created_at" ? "date" : key;
     const camelKey = targetKey.replace(/_([a-z])/g, (_, letter) =>
       letter.toUpperCase(),
     );
@@ -100,7 +89,7 @@ function toCamelCase(obj: any, table: string = ""): any {
   return result;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   // Handle CORS preflight request
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -123,8 +112,26 @@ Deno.serve(async (req) => {
 
     const { table, documents } = await req.json();
 
-    if (!ALLOWED_TABLES.includes(table)) {
+    if (typeof table !== "string" || !ALLOWED_TABLES.includes(table)) {
       return new Response(JSON.stringify({ error: "Invalid table name" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (
+      !Array.isArray(documents) ||
+      !documents.every(
+        (doc: unknown) =>
+          typeof doc === "object" &&
+          doc !== null &&
+          "id" in doc &&
+          typeof doc.id === "string" &&
+          "updatedAt" in doc &&
+          typeof doc.updatedAt === "string",
+      )
+    ) {
+      return new Response(JSON.stringify({ error: "Invalid documents" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -145,66 +152,58 @@ Deno.serve(async (req) => {
 
     // Create connection pool
     const pool = new Pool(dbUrl, 3, true);
-    const connection = await pool.connect();
-
-    const results = [];
+    const conflicts: unknown[] = [];
 
     try {
-      // Upsert each document
-      for (const doc of documents) {
-        // Convert camelCase to snake_case for database
-        const snakeDoc = toSnakeCase(doc, table);
+      const connection = await pool.connect();
+      try {
+        for (const doc of documents) {
+          const snakeDoc = toSnakeCase(doc, table);
+          snakeDoc.user_id = userId;
+          snakeDoc.deleted = Boolean(snakeDoc._deleted);
+          const { _deleted, _attachments, ...columnsToWrite } = snakeDoc;
 
-        // Add user_id from verified JWT - ensures user can only modify their own data
-        snakeDoc.user_id = userId;
+          const columns = Object.keys(columnsToWrite);
+          if (!columns.every((col) => /^[a-z0-9_]+$/.test(col))) {
+            throw new Error("Invalid column name detected");
+          }
 
-        // Map RxDB's _deleted to database's deleted column (soft delete)
-        if (snakeDoc._deleted) {
-          snakeDoc.deleted = true;
+          const values = Object.values(columnsToWrite);
+          const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ");
+          const updates = columns
+            .filter((col) => col !== "updated_at")
+            .map((col) => `${col} = EXCLUDED.${col}`)
+            .join(", ");
+
+          const query = `
+            INSERT INTO ${table} (${columns.join(", ")})
+            VALUES (${placeholders})
+            ON CONFLICT (id) DO UPDATE
+            SET ${updates}, updated_at = EXCLUDED.updated_at
+            WHERE ${table}.user_id = EXCLUDED.user_id
+              AND (${table}.updated_at IS NULL OR ${table}.updated_at < EXCLUDED.updated_at)
+            RETURNING *
+          `;
+
+          const upsertedData = await connection.queryObject(query, values);
+          if (upsertedData.rows.length === 0) {
+            const {
+              rows: [serverRow],
+            } = await connection.queryObject(
+              `SELECT * FROM ${table} WHERE id = $1 AND user_id = $2`,
+              [doc.id, userId],
+            );
+            if (serverRow) conflicts.push(toCamelCase(serverRow, table));
+          }
         }
-
-        // Remove RxDB metadata fields (not database columns)
-        delete snakeDoc._deleted;
-        delete snakeDoc._attachments;
-
-        // Get columns and values
-        const columns = Object.keys(snakeDoc);
-
-        // Validate column names to prevent SQL injection
-        if (!columns.every((col) => /^[a-z0-9_]+$/.test(col))) {
-          throw new Error("Invalid column name detected");
-        }
-
-        const values = Object.values(snakeDoc);
-        const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ");
-        const updates = columns
-          .filter((col) => col !== "updated_at")
-          .map((col) => `${col} = EXCLUDED.${col}`)
-          .join(", ");
-
-        // Upsert document with type-safe query
-        // We validated 'table' so it's safe to interpolate
-        const query = `
-          INSERT INTO ${table} (${columns.join(", ")})
-          VALUES (${placeholders})
-          ON CONFLICT (id) DO UPDATE
-          SET ${updates}, updated_at = NOW()
-          WHERE ${table}.updated_at IS NULL OR ${table}.updated_at < EXCLUDED.updated_at
-          RETURNING *
-        `;
-
-        const upsertedData = await connection.queryObject(query, values);
-
-        // Convert back to camelCase
-        if (upsertedData.rows.length > 0) {
-          results.push(toCamelCase(upsertedData.rows[0], table));
-        }
+      } finally {
+        connection.release();
       }
     } finally {
-      connection.release();
+      await pool.end();
     }
 
-    return new Response(JSON.stringify(results), {
+    return new Response(JSON.stringify(conflicts), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {

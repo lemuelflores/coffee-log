@@ -1,203 +1,234 @@
-import {
-  replicateRxCollection,
-  type RxReplicationState,
-} from "rxdb/plugins/replication";
-import { getRxDB } from "./useRxDB";
 import type { User } from "@supabase/supabase-js";
-import type { Bean, Grinder, BrewMethod, Brew } from "~/types/index";
+import type { RxCollection } from "rxdb";
+import {
+  type RxReplicationState,
+  replicateRxCollection,
+} from "rxdb/plugins/replication";
+import type { Ref } from "vue";
+import { getRxDB } from "./useRxDB";
 
-/**
- * Supabase Replication
- *
- * Handles bi-directional sync between RxDB and Supabase for authenticated users.
- * Live queries are managed separately in plugins/rxdb.client.ts.
- */
+interface PullCheckpoint {
+  updatedAt: string;
+  id: string;
+}
 
-const replicationStates: Record<string, RxReplicationState<any, any> | null> = {
-  beans: null,
-  grinders: null,
-  brew_methods: null,
-  brews: null,
-};
+interface ReplicationDocument extends PullCheckpoint {
+  _deleted: boolean;
+}
+
+interface SyncState {
+  syncInProgress: boolean;
+  lastSyncTime: number | null;
+  hasPendingSync: boolean;
+  syncError: string | null;
+}
+
+interface ReplicationRun {
+  userId: string;
+  ready: Promise<void>;
+}
+
+const collectionNames = ["beans", "grinders", "brew_methods", "brews"];
+const replicationStates: Record<
+  string,
+  RxReplicationState<ReplicationDocument, PullCheckpoint | null>
+> = {};
+const activeCollections: Record<string, boolean> = {};
+let currentRun: ReplicationRun | null = null;
+let stopping = Promise.resolve();
 
 /** Reactive sync state for UI components */
 export const useSyncState = () => {
-  const state = useState("sync-state", () => ({
+  const state = useState<SyncState>("sync-state", () => ({
     syncInProgress: false,
-    lastSyncTime: null as number | null,
+    lastSyncTime: null,
     hasPendingSync: false,
-    syncError: null as string | null,
+    syncError: null,
   }));
 
-  if (import.meta.client) {
-    if (state.value.lastSyncTime === null) {
-      const stored = localStorage.getItem("lastSyncTime");
-      if (stored) {
-        state.value.lastSyncTime = parseInt(stored, 10);
-      }
+  if (import.meta.client && state.value.lastSyncTime === null) {
+    const stored = localStorage.getItem("lastSyncTime");
+    if (stored) {
+      state.value.lastSyncTime = Number.parseInt(stored, 10);
     }
   }
 
   return state;
 };
 
+function isReplicationDocument(value: unknown): value is ReplicationDocument {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "updatedAt" in value &&
+    typeof value.updatedAt === "string" &&
+    "_deleted" in value &&
+    typeof value._deleted === "boolean"
+  );
+}
+
+function setLastSyncTime(state: Ref<SyncState>) {
+  const now = Date.now();
+  state.value.lastSyncTime = now;
+  if (import.meta.client) {
+    localStorage.setItem("lastSyncTime", String(now));
+  }
+}
+
 /** Start replication with Supabase for all collections */
-export async function startReplication(user: User) {
-  if (!user) {
-    return;
+export function startReplication(user: User): Promise<void> {
+  if (currentRun?.userId === user.id) {
+    return currentRun.ready;
   }
 
   const { $supabase } = useNuxtApp();
-  const db = await getRxDB();
-  const userId = user.id;
+  const { supabaseUrl } = useRuntimeConfig().public;
+  const sync = useSyncState();
+  if (currentRun) {
+    stopReplication();
+  }
 
-  const config = useRuntimeConfig().public;
-
-  const createReplication = async (collectionName: string, collection: import("rxdb").RxCollection) => {
-    if (!collection) {
-      console.error(`Collection ${collectionName} is undefined`);
-      return;
+  async function requestDocuments(
+    operation: "pull" | "push",
+    payload: object,
+  ): Promise<ReplicationDocument[]> {
+    const { data, error } = await $supabase.auth.getSession();
+    if (error) throw error;
+    if (currentRun !== run || data.session?.user.id !== user.id) {
+      throw new Error("No session available for this replication");
     }
 
-    if (replicationStates[collectionName]) {
-      replicationStates[collectionName]!.cancel();
+    const response = await fetch(`${supabaseUrl}/functions/v1/${operation}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${data.session.access_token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `Replication ${operation} failed: ${response.status} - ${await response.text()}`,
+      );
     }
 
-    const replicationState = replicateRxCollection({
+    const documents: unknown = await response.json();
+    if (!Array.isArray(documents) || !documents.every(isReplicationDocument)) {
+      throw new Error(`Invalid replication ${operation} response`);
+    }
+    return documents;
+  }
+
+  function createReplication(
+    table: string,
+    collection: RxCollection<ReplicationDocument>,
+  ) {
+    const state = replicateRxCollection<
+      ReplicationDocument,
+      PullCheckpoint | null
+    >({
       collection,
-      replicationIdentifier: `supabase-${collectionName}`,
-      deletedField: "_deleted",
+      // The old identifier stored synthetic checkpoints, not server cursors.
+      replicationIdentifier: `supabase-v2-${user.id}-${table}`,
       live: true,
       pull: {
-        async handler() {
-          const session = (await $supabase.auth.getSession()).data.session;
-          if (!session) {
-            throw new Error("No session available");
-          }
-          const accessToken = session.access_token;
-
-          const pullUrl = `${config.supabaseUrl}/functions/v1/pull`;
-
-          const response = await fetch(pullUrl, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              table: collectionName,
-            }),
+        async handler(lastPulledCheckpoint, batchSize) {
+          const documents = await requestDocuments("pull", {
+            table,
+            checkpoint: lastPulledCheckpoint ?? null,
+            batchSize,
           });
-
-          if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(
-              `Pull failed: ${response.statusText} - ${errorText}`,
-            );
-          }
-
-          const data = await response.json();
+          const lastDoc = documents.at(-1);
           return {
-            documents: data,
-            checkpoint: {
-              id: Date.now(),
-              updatedAt: new Date().toISOString(),
-            },
+            documents,
+            checkpoint: lastDoc
+              ? { updatedAt: lastDoc.updatedAt, id: lastDoc.id }
+              : (lastPulledCheckpoint ?? null),
           };
         },
         batchSize: 100,
       },
       push: {
-        async handler(docs) {
-          const session = (await $supabase.auth.getSession()).data.session;
-          if (!session) {
-            throw new Error("No session available");
-          }
-          const accessToken = session.access_token;
-
-          const documents = docs.map(
-            (doc: { newDocumentState: any }) => doc.newDocumentState,
-          );
-
-          const pushUrl = `${config.supabaseUrl}/functions/v1/push`;
-
-          const response = await fetch(pushUrl, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              table: collectionName,
-              documents,
-            }),
+        handler(docs) {
+          return requestDocuments("push", {
+            table,
+            documents: docs.map((doc) => doc.newDocumentState),
           });
-
-          if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(
-              `Push failed: ${response.statusText} - ${errorText}`,
-            );
-          }
-
-          const results = await response.json();
-          return results;
         },
         batchSize: 10,
       },
     });
 
-    replicationState.active$.subscribe((active: boolean) => {
-      useSyncState().value.syncInProgress = active;
+    state.active$.subscribe((active) => {
+      if (currentRun !== run) return;
+      activeCollections[table] = active;
+      sync.value.syncInProgress =
+        Object.values(activeCollections).some(Boolean);
+    });
+    state.error$.subscribe((error) => {
+      if (currentRun === run) sync.value.syncError = error.message;
     });
 
-    replicationState.error$.subscribe((error: Error) => {
-      useSyncState().value.syncError = error.message;
+    return state;
+  }
+
+  const ready = stopping
+    .then(async () => {
+      if (currentRun !== run) return;
+      const db = await getRxDB();
+      if (currentRun !== run) return;
+      for (const name of collectionNames) {
+        const collection = db.collections[name];
+        if (!collection) throw new Error(`${name} collection not found`);
+        replicationStates[name] = createReplication(name, collection);
+      }
+    })
+    .catch((error: unknown) => {
+      if (currentRun === run) stopRun(sync);
+      throw error;
     });
+  const run: ReplicationRun = { userId: user.id, ready };
+  currentRun = run;
 
-    replicationStates[collectionName] = replicationState;
-  };
-
-  if (!db.beans) {
-    throw new Error("beans collection not found");
-  }
-  if (!db.grinders) {
-    throw new Error("grinders collection not found");
-  }
-  if (!db.brew_methods) {
-    throw new Error("brew_methods collection not found");
-  }
-  if (!db.brews) {
-    throw new Error("brews collection not found");
-  }
-
-  await createReplication("beans", db.beans);
-  await createReplication("grinders", db.grinders);
-  await createReplication("brew_methods", db.brew_methods);
-  await createReplication("brews", db.brews);
-
-  const now = Date.now();
-  useSyncState().value.lastSyncTime = now;
-  if (import.meta.client) {
-    localStorage.setItem("lastSyncTime", String(now));
-  }
-
-  return replicationStates;
+  void ready
+    .then(async () => {
+      if (currentRun !== run) return;
+      await Promise.all(
+        Object.values(replicationStates).map((state) => state.awaitInSync()),
+      );
+      if (currentRun === run) setLastSyncTime(sync);
+    })
+    .catch((error: unknown) => {
+      if (currentRun !== run) return;
+      sync.value.syncError =
+        error instanceof Error ? error.message : "Sync failed";
+    });
+  return ready;
 }
 
 /** Stop all replication (live queries persist in the background) */
 export function stopReplication() {
-  Object.values(replicationStates).forEach((state) => {
-    if (state) {
-      state.cancel();
-    }
-  });
+  stopRun(useSyncState());
+}
 
-  Object.keys(replicationStates).forEach((key) => {
-    replicationStates[key] = null;
-  });
-
-  useSyncState().value.syncInProgress = false;
+function stopRun(sync: Ref<SyncState>) {
+  const states = Object.values(replicationStates);
+  currentRun = null;
+  for (const name of collectionNames) {
+    delete replicationStates[name];
+    delete activeCollections[name];
+  }
+  sync.value.syncInProgress = false;
+  stopping = stopping
+    .then(() => Promise.all(states.map((state) => state.cancel())))
+    .then(() => undefined)
+    .catch((error: unknown) => {
+      sync.value.syncError =
+        error instanceof Error ? error.message : "Failed to stop sync";
+    });
 }
 
 /** Get replication states for monitoring */
@@ -207,32 +238,30 @@ export function getReplicationStates() {
 
 /** Check if any replication is currently active */
 export function isReplicationActive() {
-  return Object.values(replicationStates).some(
-    (state) => state?.isStopped() === false,
-  );
+  return Object.values(replicationStates).some((state) => !state.isStopped());
 }
 
 /** Manually trigger sync (e.g., for "Sync Now" button) */
 export async function manualSync(user: User) {
-  useSyncState().value.syncInProgress = true;
-  useSyncState().value.syncError = null;
+  const sync = useSyncState();
+  sync.value.syncError = null;
 
   try {
-    await startReplication(user);
+    const resync = currentRun?.userId === user.id;
+    const ready = startReplication(user);
+    const run = currentRun;
+    await ready;
+    if (currentRun !== run) return;
 
-    // Wait for initial pull to complete
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-
-    const now = Date.now();
-    useSyncState().value.lastSyncTime = now;
-    if (import.meta.client) {
-      localStorage.setItem("lastSyncTime", String(now));
+    const states = Object.values(replicationStates);
+    if (resync) {
+      for (const state of states) state.reSync();
     }
+    await Promise.all(states.map((state) => state.awaitInSync()));
+    if (currentRun === run) setLastSyncTime(sync);
   } catch (error) {
-    useSyncState().value.syncError =
+    sync.value.syncError =
       error instanceof Error ? error.message : "Sync failed";
     throw error;
-  } finally {
-    useSyncState().value.syncInProgress = false;
   }
 }

@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import * as jose from "jsr:@panva/jose@6";
 import { Pool } from "jsr:@bartlomieju/postgres";
+import * as jose from "jsr:@panva/jose@6";
 
 // CORS headers
 const corsHeaders = {
@@ -10,11 +10,13 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+const supabaseUrl = Deno.env.get("SUPABASE_URL");
+if (!supabaseUrl) throw new Error("SUPABASE_URL is not configured");
 const SUPABASE_JWT_ISSUER =
-  Deno.env.get("SB_JWT_ISSUER") ?? Deno.env.get("SUPABASE_URL") + "/auth/v1";
+  Deno.env.get("SB_JWT_ISSUER") ?? `${supabaseUrl}/auth/v1`;
 
 const SUPABASE_JWT_KEYS = jose.createRemoteJWKSet(
-  new URL(Deno.env.get("SUPABASE_URL")! + "/auth/v1/.well-known/jwks.json"),
+  new URL(`${supabaseUrl}/auth/v1/.well-known/jwks.json`),
 );
 
 const ALLOWED_TABLES = ["beans", "grinders", "brew_methods", "brews"];
@@ -25,8 +27,8 @@ function getAuthToken(req: Request) {
     throw new Error("Missing authorization header");
   }
   const [bearer, token] = authHeader.split(" ");
-  if (bearer !== "Bearer") {
-    throw new Error(`Auth header is not 'Bearer {token}'`);
+  if (bearer !== "Bearer" || !token) {
+    throw new Error("Auth header is not 'Bearer {token}'");
   }
   return token;
 }
@@ -42,7 +44,7 @@ const FIELD_MAPPINGS: Record<string, Record<string, string>> = {
 };
 
 // Convert snake_case to camelCase with optional field remapping
-function toCamelCase(obj: any, table: string = ""): any {
+function toCamelCase(obj: unknown, table: string): unknown {
   if (obj === null || typeof obj !== "object") return obj;
 
   if (obj instanceof Date) {
@@ -53,10 +55,15 @@ function toCamelCase(obj: any, table: string = ""): any {
     return obj.map((item) => toCamelCase(item, table));
   }
 
-  const result: any = {};
+  const result: Record<string, unknown> = {};
   const tableMappings = FIELD_MAPPINGS[table] || {};
 
   for (const [key, value] of Object.entries(obj)) {
+    if (key === "deleted") {
+      result._deleted = Boolean(value);
+      continue;
+    }
+
     // Check if there's a specific mapping for this field in this table
     const targetKey = tableMappings[key] || key;
 
@@ -70,7 +77,7 @@ function toCamelCase(obj: any, table: string = ""): any {
   return result;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   // Handle CORS preflight request
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -91,14 +98,19 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { table } = await req.json();
+    const { table, checkpoint, batchSize } = await req.json();
 
-    if (!ALLOWED_TABLES.includes(table)) {
+    if (typeof table !== "string" || !ALLOWED_TABLES.includes(table)) {
       return new Response(JSON.stringify({ error: "Invalid table name" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const limit =
+      typeof batchSize === "number" && Number.isFinite(batchSize)
+        ? Math.min(500, Math.max(1, Math.trunc(batchSize)))
+        : 100;
 
     // Get database connection string
     const dbUrl = Deno.env.get("SUPABASE_DB_URL");
@@ -115,26 +127,43 @@ Deno.serve(async (req) => {
 
     // Create connection pool
     const pool = new Pool(dbUrl, 3, true);
-    const connection = await pool.connect();
-
     try {
-      // Fetch all documents for the user that are not deleted
-      // We validated 'table' so it's safe to interpolate
-      const query = `
-        SELECT * FROM ${table}
-        WHERE user_id = $1
-        AND deleted = false
-      `;
-      const result = await connection.queryObject(query, [userId]);
+      const connection = await pool.connect();
+      try {
+        // Keep sub-millisecond precision so the cursor advances past this row.
+        const select = `
+          SELECT *, to_json(updated_at) #>> '{}' AS precise_updated_at
+          FROM ${table}
+          WHERE user_id = $1
+        `;
+        const result =
+          typeof checkpoint?.updatedAt === "string" &&
+          checkpoint.updatedAt &&
+          typeof checkpoint?.id === "string" &&
+          checkpoint.id
+            ? await connection.queryObject<Record<string, unknown>>(
+                `${select}
+                  AND (updated_at > $2::timestamptz OR (updated_at = $2::timestamptz AND id > $3))
+                  ORDER BY updated_at ASC, id ASC LIMIT $4`,
+                [userId, checkpoint.updatedAt, checkpoint.id, limit],
+              )
+            : await connection.queryObject<Record<string, unknown>>(
+                `${select} ORDER BY updated_at ASC, id ASC LIMIT $2`,
+                [userId, limit],
+              );
+        const documents = result.rows.map(
+          ({ precise_updated_at, ...row }: Record<string, unknown>) =>
+            toCamelCase({ ...row, updated_at: precise_updated_at }, table),
+        );
 
-      // Convert snake_case to camelCase for the app
-      const camelCaseData = toCamelCase(result.rows, table);
-
-      return new Response(JSON.stringify(camelCaseData), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+        return new Response(JSON.stringify(documents), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      } finally {
+        connection.release();
+      }
     } finally {
-      connection.release();
+      await pool.end();
     }
   } catch (error) {
     return new Response(JSON.stringify({ msg: error?.toString() }), {
