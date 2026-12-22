@@ -33,32 +33,39 @@
 
       <FormField>
         <FloatLabel variant="on">
-          <Dropdown
+          <Select
             id="type"
             v-model="grinder.type"
             :options="grinderTypes"
             optionLabel="name"
             optionValue="value"
             class="w-full"
+            :class="{ 'p-invalid': v$.type.$error }"
           />
           <label for="type">Type</label>
         </FloatLabel>
+        <Message v-if="v$.type.$error" severity="error" size="small" variant="simple">
+          {{ v$.type.$errors[0].$message }}
+        </Message>
       </FormField>
     </div>
 
     <FormField>
       <FloatLabel variant="on">
-        <Dropdown
+        <Select
           id="burr"
           v-model="grinder.burr"
           :options="burrTypes"
           optionLabel="name"
           optionValue="value"
           class="w-full"
-          showClear
+          :class="{ 'p-invalid': v$.burr.$error }"
         />
         <label for="burr">Burr Type</label>
       </FloatLabel>
+      <Message v-if="v$.burr.$error" severity="error" size="small" variant="simple">
+        {{ v$.burr.$errors[0].$message }}
+      </Message>
     </FormField>
   </div>
 </template>
@@ -112,7 +119,7 @@ const rules = computed(() => {
     name: { required, minLength: minLength(2) },
     brand: {},
     type: { required },
-    burr: {},
+    burr: { required },
   };
 });
 
