@@ -174,34 +174,37 @@ const handleExport = async () => {
 </script>
 
 <template>
-	<div class="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+	<div class="min-h-full">
 		<!-- Header -->
-		<h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900 mb-6">
-			Settings
-		</h1>
+		<div class="mb-6">
+			<h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#241b29] leading-tight">
+				Settings
+			</h1>
+			<p class="text-sm text-[#6c5e75] mt-0.5">Sync backups, inspect log totals, and export your data.</p>
+		</div>
 
 		<!-- Cloud Sync Section -->
-		<MyCard class="mb-6">
+		<MyCard class="mb-4">
 			<div class="flex items-center gap-3 mb-4">
-				<div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
-					<i class="pi pi-cloud text-azure-600 text-sm"></i>
+				<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800 shrink-0">
+					<i class="pi pi-cloud text-sm"></i>
 				</div>
-				<h2 class="text-lg sm:text-xl font-semibold text-slate-900">
+				<h2 class="text-base sm:text-lg font-bold text-[#1e2430]">
 					Cloud Sync
 				</h2>
 			</div>
 
-			<div v-if="!initialized || loading" class="flex items-center justify-center py-8">
-				<i class="pi pi-spin pi-spinner text-2xl text-azure-500 mr-2"></i>
-				<span class="text-slate-600">Loading...</span>
+			<div v-if="!initialized || loading" class="py-6 text-center">
+				<i class="pi pi-spin pi-spinner text-xl text-sky-600 mb-2"></i>
+				<p class="text-sm text-[#5b4e63]">Loading...</p>
 			</div>
 
 			<div v-else-if="user" class="space-y-4">
 				<!-- Signed In State -->
-				<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 glass-card rounded-lg">
+				<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-[#f4f8fc] border border-sky-100 p-3.5">
 					<div class="text-sm">
-						<p class="font-medium text-slate-700">Signed in as</p>
-						<p class="text-slate-600 break-all text-xs sm:text-sm">
+						<p class="text-xs font-medium text-[#64748b]">Signed in as</p>
+						<p class="text-sm font-medium text-[#1e2430] break-all">
 							{{ user.email }}
 						</p>
 					</div>
@@ -215,10 +218,10 @@ const handleExport = async () => {
 					/>
 				</div>
 
-				<div class="border-t border-slate-200 pt-4">
+				<div class="border-t border-slate-100 pt-4">
 					<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
 						<div class="text-sm">
-							<p class="font-medium text-slate-700">Sync Status</p>
+							<p class="text-sm font-medium text-[#1e2430]">Sync Status</p>
 						</div>
 						<div class="flex flex-col gap-2">
 							<Tag
@@ -245,33 +248,33 @@ const handleExport = async () => {
 				</div>
 
 				<div
-					class="border-t border-slate-200 pt-4"
+					class="border-t border-slate-100 pt-4"
 				>
 					<Button
 						label="Sync Now"
 						icon="pi pi-refresh"
 						@click="handleSyncNow"
 						:loading="syncState.syncInProgress"
-						class="w-full"
+						class="w-full p-button-primary"
 					/>
 				</div>
 			</div>
 
 			<div v-else class="space-y-4">
 				<!-- Signed Out State -->
-				<p class="text-slate-600 text-sm">
+				<p class="text-sm text-[#526075]">
 					Enable cloud sync to backup your coffee log and access it across devices.
 				</p>
 
 				<div
-					class="glass-card border border-azure-200 rounded-lg p-4"
+					class="rounded-xl bg-sky-50/75 border border-sky-200/80 p-4"
 				>
-					<h3 class="font-medium text-azure-900 mb-2 text-sm">
+					<h3 class="text-sm font-semibold text-sky-950 mb-2">
 						<i class="pi pi-info-circle mr-1"></i>
 						How it works
 					</h3>
 					<ul
-						class="text-sm text-azure-800 space-y-1 list-disc list-inside"
+						class="text-sm text-sky-900/90 space-y-1 list-disc list-inside"
 					>
 						<li>Your data stays on your device by default</li>
 						<li>Sign in to enable optional cloud backup</li>
@@ -284,7 +287,7 @@ const handleExport = async () => {
 					label="Sign in with Google"
 					icon="pi pi-google"
 					@click="handleSignIn"
-					class="w-full"
+					class="w-full p-button-primary"
 				/>
 			</div>
 		</MyCard>
@@ -292,45 +295,45 @@ const handleExport = async () => {
 		<!-- Data Management Section -->
 		<MyCard>
 			<div class="flex items-center gap-3 mb-4">
-				<div class="w-8 h-8 rounded-lg glass-icon flex items-center justify-center">
-					<i class="pi pi-database text-azure-600 text-sm"></i>
+				<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800 shrink-0">
+					<i class="pi pi-database text-sm"></i>
 				</div>
-				<h2 class="text-lg sm:text-xl font-semibold text-slate-900">
+				<h2 class="text-base sm:text-lg font-bold text-[#1e2430]">
 					Data Management
 				</h2>
 			</div>
 
 			<div class="space-y-4">
 				<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-					<div class="text-center p-3 glass-card rounded-lg">
-						<p class="text-xs sm:text-sm text-slate-600 mb-1">
+					<div class="rounded-xl bg-[#f4f8fc] border border-sky-100 p-3 text-center">
+						<p class="text-xs font-medium text-[#64748b] mb-1">
 							Total Brews
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
+						<p class="text-2xl sm:text-3xl font-bold text-[#1e2430] tabular-nums">
 							{{ stats.totalBrews }}
 						</p>
 					</div>
-					<div class="text-center p-3 glass-card rounded-lg">
-						<p class="text-xs sm:text-sm text-slate-600 mb-1">
+					<div class="rounded-xl bg-[#f4f8fc] border border-sky-100 p-3 text-center">
+						<p class="text-xs font-medium text-[#64748b] mb-1">
 							Total Beans
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
+						<p class="text-2xl sm:text-3xl font-bold text-[#1e2430] tabular-nums">
 							{{ stats.totalBeans }}
 						</p>
 					</div>
-					<div class="text-center p-3 glass-card rounded-lg">
-						<p class="text-xs sm:text-sm text-slate-600 mb-1">
+					<div class="rounded-xl bg-[#f4f8fc] border border-sky-100 p-3 text-center">
+						<p class="text-xs font-medium text-[#64748b] mb-1">
 							Grinders
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
+						<p class="text-2xl sm:text-3xl font-bold text-[#1e2430] tabular-nums">
 							{{ stats.totalGrinders }}
 						</p>
 					</div>
-					<div class="text-center p-3 glass-card rounded-lg">
-						<p class="text-xs sm:text-sm text-slate-600 mb-1">
+					<div class="rounded-xl bg-[#f4f8fc] border border-sky-100 p-3 text-center">
+						<p class="text-xs font-medium text-[#64748b] mb-1">
 							Brew Methods
 						</p>
-						<p class="text-2xl sm:text-3xl font-bold text-gradient-azure">
+						<p class="text-2xl sm:text-3xl font-bold text-[#1e2430] tabular-nums">
 							{{ stats.totalMethods }}
 						</p>
 					</div>

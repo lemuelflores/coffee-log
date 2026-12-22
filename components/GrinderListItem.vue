@@ -1,65 +1,28 @@
 <template>
-  <div class="glass-card rounded-xl">
-    <!-- Mobile: Stacked Layout -->
-    <div class="flex flex-col gap-2 p-4 md:p-6 md:hidden">
-      <div class="flex items-center justify-between">
-        <div class="flex-1 min-w-0">
-          <p v-if="props.grinder.brand" class="text-xs text-slate-500 truncate">{{ props.grinder.brand }}</p>
-          <h4 class="text-sm font-semibold text-slate-900 truncate" :title="props.grinder.name">{{ props.grinder.name }}</h4>
-        </div>
+  <div data-card class="bg-white/90 rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm card-vibrant-hover">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <h3 class="text-base sm:text-lg font-semibold text-[#1e2430] truncate" :title="props.grinder.name">{{ props.grinder.name }}</h3>
+        <p v-if="props.grinder.brand" class="text-xs text-[#5b6474] truncate mt-0.5">{{ props.grinder.brand }}</p>
+      </div>
+      <div class="shrink-0 flex items-center">
         <Menu ref="itemMenu" :model="menuItems" :popup="true" />
         <Button
           icon="pi pi-ellipsis-v"
-          class="p-button-text p-button-rounded p-button-sm text-slate-500 hover:text-azure-600 hover:bg-surface-100 h-8 w-8"
+          aria-label="Grinder actions"
+          class="p-button-text p-button-rounded p-button-sm text-[#64748b] hover:text-sky-700 hover:bg-sky-50 h-8 w-8"
           @click="toggleItemMenu"
         />
-      </div>
-      <div class="grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <p class="text-xs text-slate-500">Type</p>
-          <p class="text-slate-700 truncate">{{ props.grinder.type || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500">Burr Type</p>
-          <p class="text-slate-700 truncate">{{ props.grinder.burr || '-' }}</p>
-        </div>
       </div>
     </div>
-
-    <!-- Desktop: Table Row Layout -->
-    <div class="hidden md:flex items-center gap-4 p-4 md:p-6">
-      <!-- Name -->
-      <div class="flex-1 min-w-0">
-        <p class="text-xs text-slate-500">Name</p>
-        <h4 class="text-sm font-semibold text-slate-900 truncate" :title="props.grinder.name">{{ props.grinder.name }}</h4>
+    <div class="mt-3 pt-3 border-t border-sky-100/90 grid grid-cols-2 gap-4 text-xs">
+      <div>
+        <p class="text-[11px] font-medium text-[#78869a] mb-0.5">Type</p>
+        <p class="text-xs font-medium text-[#1e2430] capitalize">{{ props.grinder.type || '-' }}</p>
       </div>
-
-      <!-- Brand -->
-      <div class="w-32 min-w-0">
-        <p class="text-xs text-slate-500">Brand</p>
-        <p class="text-sm text-slate-700 truncate" :title="props.grinder.brand">{{ props.grinder.brand || '-' }}</p>
-      </div>
-
-      <!-- Details -->
-      <div class="hidden md:flex items-center gap-6 text-sm">
-        <div class="w-32">
-          <p class="text-xs text-slate-500">Type</p>
-          <p class="text-slate-700 truncate">{{ props.grinder.type || '-' }}</p>
-        </div>
-        <div class="w-32">
-          <p class="text-xs text-slate-500">Burr Type</p>
-          <p class="text-slate-700 truncate">{{ props.grinder.burr || '-' }}</p>
-        </div>
-      </div>
-
-      <!-- Right: Actions -->
-      <div class="flex items-center flex-shrink-0">
-        <Menu ref="itemMenu" :model="menuItems" :popup="true" />
-        <Button
-          icon="pi pi-ellipsis-v"
-          class="p-button-text p-button-rounded p-button-sm text-slate-500 hover:text-azure-600 hover:bg-surface-100 h-8 w-8"
-          @click="toggleItemMenu"
-        />
+      <div>
+        <p class="text-[11px] font-medium text-[#78869a] mb-0.5">Burr Type</p>
+        <p class="text-xs font-medium text-[#1e2430] capitalize">{{ props.grinder.burr || '-' }}</p>
       </div>
     </div>
   </div>

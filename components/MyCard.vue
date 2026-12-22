@@ -1,10 +1,5 @@
 <template>
-  <div class="glass-card-vibrant rounded-xl p-6 shadow-glow relative overflow-hidden">
-    <!-- Subtle gradient overlay -->
-    <div class="absolute inset-0 gradient-vibrant opacity-0 transition-opacity duration-500 pointer-events-none rounded-lg"></div>
-
-    <div class="relative">
-      <slot></slot>
-    </div>
+  <div data-card class="bg-white/90 rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+    <slot></slot>
   </div>
 </template>

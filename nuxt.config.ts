@@ -22,7 +22,10 @@ export default defineNuxtConfig({
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { name: "description", content: "Track your coffee brewing journey" },
       ],
-      link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+      link: [
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "stylesheet", href: "/fonts/figtree/font.css" },
+      ],
       htmlAttrs: {
         lang: "en",
         class: "antialiased",
@@ -41,8 +44,8 @@ export default defineNuxtConfig({
           name: "Coffee Log",
           short_name: "CoffeeLog",
           description: "Track your coffee brewing journey",
-          theme_color: "#0ea5e9", // azure.500 from your palette
-          background_color: "#fefefe", // pearl.50 from your palette
+          theme_color: "#14b5eb",
+          background_color: "#fcfbfd",
           display: "standalone",
           icons: [
             {

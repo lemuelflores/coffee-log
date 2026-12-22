@@ -21,6 +21,7 @@
         <Button
           type="button"
           label="Save"
+          class="p-button-primary"
           :loading="loading"
           @click="$emit('save', editingItem)"
         />

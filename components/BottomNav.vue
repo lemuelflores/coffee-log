@@ -1,35 +1,28 @@
 <template>
-  <nav class="fixed bottom-0 left-0 right-0 z-50 glass-nav border-t border-pink-200/40 shadow-lg">
-    <div class="max-w-md mx-auto flex justify-around items-center h-16 px-2 safe-area-pb">
+  <nav
+    aria-label="Primary navigation"
+    class="fixed bottom-0 left-0 right-0 z-50 glass-nav"
+  >
+    <div class="max-w-md mx-auto flex justify-around items-center h-16 px-1.5 safe-area-pb">
       <NuxtLink
         v-for="item in navItems"
         :key="item.path"
         :to="item.path"
-        class="flex flex-col items-center justify-center space-y-0.5 px-2 py-1 transition-all duration-200 rounded-xl"
+        :aria-current="route.path === item.path ? 'page' : undefined"
+        class="relative flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 h-12 px-1 rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 active:scale-[0.98]"
         :class="[
           route.path === item.path
-            ? 'text-primary-600'
-            : 'text-slate-500 hover:text-slate-700'
+            ? 'bg-gradient-to-r from-sky-200/75 to-sky-100/90 text-sky-900'
+            : 'text-[#5b6474] hover:text-[#1e2430]'
         ]"
       >
-        <div class="relative">
-          <i
-            :class="item.icon"
-            class="text-lg transition-transform duration-200"
-            :style="{ transform: route.path === item.path ? 'scale(1.1)' : 'scale(1)' }"
-          ></i>
-          <!-- Active indicator dot -->
-          <div
-            v-if="route.path === item.path"
-            class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-primary-500 rounded-full animate-pulse"
-          ></div>
-        </div>
+        <i :class="item.icon" class="text-base leading-none" aria-hidden="true"></i>
         <span
-          class="text-xs font-medium transition-all duration-200"
+          class="text-[11px] leading-tight transition-colors duration-150"
           :class="[
             route.path === item.path
-              ? 'opacity-100 font-semibold'
-              : 'opacity-75'
+              ? 'font-semibold text-sky-950'
+              : 'font-medium'
           ]"
         >
           {{ item.shortName }}
@@ -73,13 +66,7 @@ const navItems = [
 </script>
 
 <style scoped>
-/* Safe area padding for devices with home indicators */
 .safe-area-pb {
   padding-bottom: env(safe-area-inset-bottom);
-}
-
-/* Smooth transitions for active states */
-.router-link-active {
-  transform: translateY(-2px);
 }
 </style>

@@ -9,8 +9,8 @@
   >
     <template #header>
       <div class="flex items-center gap-2">
-        <i class="pi pi-coffee text-xl"></i>
-        <span class="text-xl font-semibold line-clamp-1">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800" aria-hidden="true"><i class="pi pi-coffee"></i></span>
+        <span class="text-base font-semibold text-[#1e2430] line-clamp-1">
           {{ bean?.name || 'Unknown Bean' }}
         </span>
       </div>
@@ -34,7 +34,7 @@
 
       <!-- Radar Chart -->
       <div v-if="filteredBrews.length > 0 && hasFlavorData" class="mb-6">
-        <h3 class="text-lg font-semibold mb-4">Flavor Profiles</h3>
+        <h3 class="text-sm font-semibold text-[#1e2430] mb-4">Flavor Profiles</h3>
         <div class="flex justify-center">
           <div class="w-80 h-80">
             <Chart type="radar" :data="radarData" :options="radarOptions" class="w-full h-full" />
@@ -44,9 +44,9 @@
 
       <!-- Brews List -->
       <div>
-        <h3 class="text-lg font-semibold mb-4">
+        <h3 class="text-sm font-semibold text-[#1e2430] mb-4">
           Brew History
-          <span class="text-sm font-normal text-slate-600">({{ filteredBrews.length }} brews)</span>
+          <span class="text-sm font-normal text-[#64748b] tabular-nums">({{ filteredBrews.length }} brews)</span>
         </h3>
 
         <div v-if="filteredBrews.length === 0" class="text-center py-8 text-slate-500">
@@ -58,18 +58,19 @@
           <div
             v-for="(brew, index) in filteredBrews"
             :key="brew.id"
-            class="p-4 rounded-lg"
-            :class="getBorderColor(index)"
+            class="relative overflow-hidden bg-white/90 rounded-xl border border-slate-200/80 py-3.5 pr-3.5 pl-4 sm:py-4 sm:pr-4 sm:pl-5 shadow-xs"
           >
+            <div aria-hidden="true" class="absolute inset-y-0 left-0 w-[3px]" :class="getAccentBarClass(index)"></div>
             <div class="flex justify-between items-start mb-2">
               <div class="flex flex-col gap-2 items-start">
                 <MyTag v-if="!selectedMethodId || selectedMethodId === 'all'">{{ getMethodName(brew.methodId) }}</MyTag>
-                <span
-                  class="text-xs text-blue-600 cursor-pointer hover:underline"
+                <button
+                  type="button"
+                  class="text-xs font-medium text-sky-700 hover:text-sky-900 cursor-pointer"
                   @click="toggleBrewDetails(brew.id!)"
                 >
                   {{ expandedBrews.has(brew.id!) ? 'Hide details' : 'Show details' }}
-                </span>
+                </button>
               </div>
               <div class="flex flex-col items-end gap-1">
                 <span class="text-xs text-slate-500">{{ formatDate(brew.date) }}</span>
@@ -80,45 +81,45 @@
             </div>
 
             <!-- Brew Details -->
-            <div v-if="expandedBrews.has(brew.id!)" class="mb-3 p-3 rounded text-sm bg-slate-800 text-slate-0">
+            <div v-if="expandedBrews.has(brew.id!)" class="mt-2.5 mb-2.5 rounded-xl bg-[#f4f8fc] border border-sky-100 p-3 text-xs text-[#526075] tabular-nums">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div v-if="brew.grinderId">
-                  <span class="font-medium">Grinder:</span> {{ getGrinderName(brew.grinderId) }}
+                  <span class="font-medium text-[#1e2430]">Grinder:</span> {{ getGrinderName(brew.grinderId) }}
                   <span v-if="brew.grindSetting" class="text-slate-500"> ({{ brew.grindSetting }})</span>
                 </div>
                 <div v-if="brew.temperature">
-                  <span class="font-medium">Temperature:</span> {{ brew.temperature }}°C
+                  <span class="font-medium text-[#1e2430]">Temperature:</span> {{ brew.temperature }}°C
                 </div>
                 <div v-if="brew.bloomTime">
-                  <span class="font-medium">Bloom Time:</span> {{ formatTime(brew.bloomTime) }}
+                  <span class="font-medium text-[#1e2430]">Bloom Time:</span> {{ formatTime(brew.bloomTime) }}
                 </div>
                 <div>
-                  <span class="font-medium">Ratio:</span> 1:{{ Math.round((brew.yield / brew.dose) * 10) / 10 }}
+                  <span class="font-medium text-[#1e2430]">Ratio:</span> 1:{{ Math.round((brew.yield / brew.dose) * 10) / 10 }}
                 </div>
               </div>
             </div>
 
             <!-- Flavor Profile for this brew -->
             <div v-if="hasBrewFlavorData(brew)" class="mt-3 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-              <div v-if="brew.sweetness" class="bg-red-50 p-2 rounded text-center">
-                <div class="font-medium">Sweetness</div>
-                <div class="text-red-600">{{ brew.sweetness }}/5</div>
+              <div v-if="brew.sweetness" class="bg-pink-50/80 border border-pink-200/70 text-pink-900 p-2 rounded-xl text-center tabular-nums">
+                <div class="font-medium text-[#1e2430]">Sweetness</div>
+                <div>{{ brew.sweetness }}/5</div>
               </div>
-              <div v-if="brew.bitterness" class="bg-yellow-50 p-2 rounded text-center">
-                <div class="font-medium">Bitterness</div>
-                <div class="text-yellow-600">{{ brew.bitterness }}/5</div>
+              <div v-if="brew.bitterness" class="bg-amber-50/80 border border-amber-200/70 text-amber-900 p-2 rounded-xl text-center tabular-nums">
+                <div class="font-medium text-[#1e2430]">Bitterness</div>
+                <div>{{ brew.bitterness }}/5</div>
               </div>
-              <div v-if="brew.acidity" class="bg-green-50 p-2 rounded text-center">
-                <div class="font-medium">Acidity</div>
-                <div class="text-green-600">{{ brew.acidity }}/5</div>
+              <div v-if="brew.acidity" class="bg-emerald-50/80 border border-emerald-200/70 text-emerald-900 p-2 rounded-xl text-center tabular-nums">
+                <div class="font-medium text-[#1e2430]">Acidity</div>
+                <div>{{ brew.acidity }}/5</div>
               </div>
-              <div v-if="brew.body" class="bg-blue-50 p-2 rounded text-center">
-                <div class="font-medium">Body</div>
-                <div class="text-blue-600">{{ brew.body }}/5</div>
+              <div v-if="brew.body" class="bg-sky-50/80 border border-sky-200/70 text-sky-900 p-2 rounded-xl text-center tabular-nums">
+                <div class="font-medium text-[#1e2430]">Body</div>
+                <div>{{ brew.body }}/5</div>
               </div>
             </div>
 
-            <div v-if="brew.notes" class="mt-2 text-sm italic text-slate-600 bg-slate-50 p-2 rounded">
+            <div v-if="brew.notes" class="mt-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70 px-3 py-2 text-xs text-[#526075]">
               {{ brew.notes }}
             </div>
           </div>
@@ -129,7 +130,6 @@
 </template>
 
 <script setup lang="ts">
-import { $dt } from "@primeuix/themes";
 import type { Bean, Brew } from "~/composables/useStorage";
 
 interface Props {
@@ -181,13 +181,7 @@ const radarData = computed(() => {
 
   if (brewsWithFlavor.length === 0) return undefined;
 
-  const colors = [
-    "rgba(56, 189, 248, 1)",     // cyan
-    "rgba(74, 222, 128, 1)",     // mint
-    "rgba(167, 139, 250, 1)",    // lavender
-    "rgba(248, 113, 113, 1)",    // rose
-    "rgba(251, 207, 232, 1)",    // pink
-  ];
+  const colors = ["#0ea5e9", "#ec4899", "#10b981", "#a78bfa", "#f59e0b"];
 
   const datasets = brewsWithFlavor.map((brew, index) => ({
     label: `Brew ${index + 1}`,
@@ -218,12 +212,15 @@ const radarOptions = {
     r: {
       beginAtZero: true,
       max: 5,
-      gridColor: $dt("surface.200").value,
-      pointLabelColor: $dt("surface.600").value,
+      grid: { color: "rgba(219, 39, 119, 0.1)" },
+      angleLines: { color: "rgba(219, 39, 119, 0.1)" },
+      pointLabels: {
+        color: "#5b4e63",
+        font: { size: 11, family: "Figtree, sans-serif" },
+      },
       ticks: {
         stepSize: 1,
         display: false,
-        color: $dt("surface.500").value,
       },
     },
   },
@@ -270,30 +267,27 @@ function toggleBrewDetails(brewId: number) {
   }
 }
 
-function getBorderColor(index: number) {
+function getAccentBarClass(index: number) {
   const brewsWithFlavor = filteredBrews.value.filter(
     (brew) => brew.sweetness || brew.bitterness || brew.acidity || brew.body,
   );
 
-  if (brewsWithFlavor.length === 0)
-    return "border-2 border-slate-200";
+  if (brewsWithFlavor.length === 0) return "bg-slate-200";
 
   // Check if current brew has flavor data
   const currentBrew = filteredBrews.value[index];
-  if (!hasBrewFlavorData(currentBrew))
-    return "border-2 border-slate-200";
+  if (!hasBrewFlavorData(currentBrew)) return "bg-slate-200";
 
   // Find the position of this brew in the brews with flavor data
   const brewIndex = brewsWithFlavor.findIndex((b) => b.id === currentBrew.id);
-  if (brewIndex === -1)
-    return "border-2 border-slate-200";
+  if (brewIndex === -1) return "bg-slate-200";
 
   const colorClasses = [
-    "border-2 border-blue-500",
-    "border-2 border-green-500",
-    "border-2 border-amber-500",
-    "border-2 border-red-500",
-    "border-2 border-purple-500",
+    "bg-sky-400",
+    "bg-pink-400",
+    "bg-emerald-400",
+    "bg-violet-400",
+    "bg-amber-400",
   ];
 
   return colorClasses[brewIndex % colorClasses.length];

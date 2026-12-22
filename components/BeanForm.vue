@@ -96,7 +96,7 @@
     </FormField>
 
     <FormField>
-      <label>Rating (optional)</label>
+      <label class="block text-xs font-medium text-[#526075] mb-1.5">Rating (optional)</label>
       <Rating v-model="ratingValue" />
     </FormField>
 

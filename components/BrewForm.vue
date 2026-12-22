@@ -103,7 +103,7 @@
     </FormField>
 
     <FormField>
-      <label class="block mb-2">Brew Time (mm:ss)</label>
+      <label class="block text-xs font-medium text-[#526075] mb-1.5">Brew Time (mm:ss)</label>
       <div class="grid grid-cols-2 gap-4">
         <InputNumber
           id="time-minutes"
@@ -179,7 +179,7 @@
     </FormField>
 
      <FormField>
-      <label class="block mb-2">Bloom Time (mm:ss) (Optional)</label>
+      <label class="block text-xs font-medium text-[#526075] mb-1.5">Bloom Time (mm:ss) (Optional)</label>
       <div class="grid grid-cols-2 gap-4">
         <InputNumber
           id="bloom-time-minutes"
@@ -218,34 +218,34 @@
     </FormField>
 
     <FormField>
-      <label>Rating (Optional)</label>
+      <label class="block text-xs font-medium text-[#526075] mb-1.5">Rating (Optional)</label>
       <Rating v-model="ratingValue" />
     </FormField>
 
     <!-- Flavor Profile Section -->
     <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-slate-900 border-b pb-2">
+      <h3 class="text-sm font-semibold text-[#1e2430] border-b border-slate-200/80 pb-2">
         Flavor Profile (Optional)
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField>
-          <label>Sweetness</label>
+          <label class="block text-xs font-medium text-[#526075] mb-1.5">Sweetness</label>
           <Rating v-model="sweetnessValue" />
         </FormField>
 
         <FormField>
-          <label>Bitterness</label>
+          <label class="block text-xs font-medium text-[#526075] mb-1.5">Bitterness</label>
           <Rating v-model="bitternessValue" />
         </FormField>
 
         <FormField>
-          <label>Acidity</label>
+          <label class="block text-xs font-medium text-[#526075] mb-1.5">Acidity</label>
           <Rating v-model="acidityValue" />
         </FormField>
 
         <FormField>
-          <label>Body</label>
+          <label class="block text-xs font-medium text-[#526075] mb-1.5">Body</label>
           <Rating v-model="bodyValue" />
         </FormField>
       </div>

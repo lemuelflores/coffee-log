@@ -1,41 +1,49 @@
 <template>
   <div class="min-h-full">
     <!-- Header -->
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900">
-        Grinders
-      </h1>
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+      <div class="min-w-0 flex-1 basis-48">
+        <h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#241b29] leading-tight">
+          Grinders
+        </h1>
+        <p class="text-sm text-[#6c5e75] mt-0.5 tabular-nums">
+          <template v-if="store.grinders.length">
+            {{ store.grinders.length }} {{ store.grinders.length === 1 ? "grinder" : "grinders" }} configured
+          </template>
+          <template v-else>Track your grinders and burr setups.</template>
+        </p>
+      </div>
       <Button
         label="Add Grinder"
         icon="pi pi-plus"
-        class="p-button-primary shadow-glow text-sm"
+        class="p-button-primary shrink-0 whitespace-nowrap"
         @click="openDialog()"
       />
     </div>
 
     <!-- Loading State -->
-    <div v-if="store.loading" class="flex justify-center items-center py-12">
-      <i class="pi pi-spin pi-spinner text-2xl text-azure-500 mr-2"></i>
-      <span class="text-slate-600">Loading grinders...</span>
+    <div v-if="store.loading" class="bg-white/90 rounded-2xl border border-slate-200/80 p-8 text-center shadow-sm">
+      <i class="pi pi-spin pi-spinner text-xl text-sky-600 mb-2" aria-hidden="true"></i>
+      <p class="text-sm text-[#5b4e63]">Loading grinders...</p>
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="store.grinders.length === 0" class="glass-card rounded-2xl p-12 text-center">
-      <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-azure-100 flex items-center justify-center">
-        <i class="pi pi-cog text-3xl text-azure-500"></i>
+    <div v-else-if="store.grinders.length === 0" class="bg-white/90 rounded-2xl border border-slate-200/80 px-6 py-8 text-center shadow-sm">
+      <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-gradient-to-br from-sky-200/80 to-pink-100/80 border border-sky-200 flex items-center justify-center text-sky-800" aria-hidden="true">
+        <i class="pi pi-cog text-base"></i>
       </div>
-      <h2 class="text-xl font-semibold text-slate-900 mb-2">No Grinders Yet</h2>
-      <p class="text-slate-600 mb-6">Add your coffee grinders to track your equipment.</p>
+      <h2 class="text-sm font-semibold text-[#241b29]">No Grinders Yet</h2>
+      <p class="text-sm text-[#6c5e75] mt-1 mb-4 max-w-xs mx-auto">Add your coffee grinders to track your equipment.</p>
       <Button
         label="Add Your First Grinder"
         icon="pi pi-plus"
-        class="p-button-primary shadow-glow"
+        class="p-button-primary"
         @click="openDialog()"
       />
     </div>
 
     <!-- Grinder List -->
-    <div v-else class="max-w-5xl mx-auto space-y-3">
+    <div v-else class="space-y-3">
       <GrinderListItem
         v-for="grinder in store.grinders"
         :key="grinder.id"
