@@ -30,7 +30,7 @@
   </Dialog>
 </template>
 
-<script setup lang="ts" generic="T extends { id?: number }">
+<script setup lang="ts" generic="T extends { id?: string }">
 interface Props {
   title: string;
   editingItem: T | null;

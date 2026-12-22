@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import type { BrewMethod } from "~/composables/useStorage";
+import type { BrewMethod } from "~/types/index";
 
 const store = useBrewMethodStore();
 const confirm = useConfirm();

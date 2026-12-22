@@ -67,9 +67,9 @@
                 <button
                   type="button"
                   class="text-xs font-medium text-sky-700 hover:text-sky-900 cursor-pointer"
-                  @click="toggleBrewDetails(brew.id!)"
+                  @click="toggleBrewDetails(brew.id)"
                 >
-                  {{ expandedBrews.has(brew.id!) ? 'Hide details' : 'Show details' }}
+                  {{ expandedBrews.has(brew.id) ? 'Hide details' : 'Show details' }}
                 </button>
               </div>
               <div class="flex flex-col items-end gap-1">
@@ -81,7 +81,7 @@
             </div>
 
             <!-- Brew Details -->
-            <div v-if="expandedBrews.has(brew.id!)" class="mt-2.5 mb-2.5 rounded-xl bg-surface-subtle border border-sky-100 p-3 text-xs text-ink-muted tabular-nums">
+            <div v-if="expandedBrews.has(brew.id)" class="mt-2.5 mb-2.5 rounded-xl bg-surface-subtle border border-sky-100 p-3 text-xs text-ink-muted tabular-nums">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div v-if="brew.grinderId">
                   <span class="font-medium text-ink">Grinder:</span> {{ getGrinderName(brew.grinderId) }}
@@ -130,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Bean, Brew } from "~/composables/useStorage";
+import type { Bean, Brew } from "~/types/index";
 
 interface Props {
   bean: Bean | null;
@@ -144,7 +144,7 @@ const brewMethodStore = useBrewMethodStore();
 const grinderStore = useGrinderStore();
 
 const selectedMethodId = ref<string | number | null>("all");
-const expandedBrews = ref<Set<number>>(new Set());
+const expandedBrews = ref<Set<string>>(new Set());
 
 const beanBrews = computed(() => {
   if (!props.bean?.id) return [];
@@ -231,12 +231,12 @@ const radarOptions = {
   },
 };
 
-function getMethodName(methodId: number): string {
+function getMethodName(methodId: string): string {
   const method = brewMethodStore.brewMethods.find((m) => m.id === methodId);
   return method ? method.name : "Unknown Method";
 }
 
-function getGrinderName(grinderId: number): string {
+function getGrinderName(grinderId: string): string {
   const grinder = grinderStore.grinders.find((g) => g.id === grinderId);
   return grinder ? grinder.name : "Unknown Grinder";
 }
@@ -259,7 +259,7 @@ function hasBrewFlavorData(brew: Brew): boolean {
   return !!(brew.sweetness || brew.bitterness || brew.acidity || brew.body);
 }
 
-function toggleBrewDetails(brewId: number) {
+function toggleBrewDetails(brewId: string) {
   if (expandedBrews.value.has(brewId)) {
     expandedBrews.value.delete(brewId);
   } else {

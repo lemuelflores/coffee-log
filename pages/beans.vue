@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Bean } from "~/composables/useStorage";
+import type { Bean } from "~/types/index";
 
 const beanStore = useBeanStore();
 const confirm = useConfirm();

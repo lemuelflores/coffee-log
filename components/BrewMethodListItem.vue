@@ -19,6 +19,8 @@
 </template>
 
 <script setup lang="ts">
+import type { BrewMethod } from "~/types/index";
+
 const props = defineProps<{
   method: BrewMethod;
 }>();

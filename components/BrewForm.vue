@@ -256,8 +256,8 @@
 <script setup lang="ts">
 import { useVuelidate } from "@vuelidate/core";
 import { required } from "@vuelidate/validators";
-import type { Brew } from "~/composables/useStorage";
 import type { FormValues } from "~/types";
+import type { Brew } from "~/types/index";
 
 interface Props {
   initialBrew?: FormValues<Brew>;

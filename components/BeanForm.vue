@@ -118,8 +118,8 @@
 <script setup lang="ts">
 import { useVuelidate } from "@vuelidate/core";
 import { minLength, required } from "@vuelidate/validators";
-import type { Bean } from "~/composables/useStorage";
 import type { FormValues } from "~/types";
+import type { Bean } from "~/types/index";
 
 interface Props {
   initialBean?: FormValues<Bean>;

@@ -33,8 +33,8 @@
 <script setup lang="ts">
 import { useVuelidate } from "@vuelidate/core";
 import { required } from "@vuelidate/validators";
-import type { BrewMethod } from "~/composables/useStorage";
 import type { FormValues } from "~/types";
+import type { BrewMethod } from "~/types/index";
 
 interface Props {
   methodToEdit?: FormValues<BrewMethod> | null;

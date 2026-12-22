@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Grinder } from "~/composables/useStorage";
+import type { Grinder } from "~/types/index";
 
 const store = useGrinderStore();
 const confirm = useConfirm();

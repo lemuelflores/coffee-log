@@ -62,7 +62,7 @@
 
 <script lang="ts" setup>
 import type Menu from "primevue/menu";
-import type { Brew } from "~/composables/useStorage";
+import type { Brew } from "~/types/index";
 
 interface Props {
   brew: Brew;

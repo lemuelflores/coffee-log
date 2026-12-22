@@ -29,6 +29,8 @@
 </template>
 
 <script setup lang="ts">
+import type { Grinder } from "~/types/index";
+
 const props = defineProps<{
   grinder: Grinder;
 }>();

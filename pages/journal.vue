@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Brew } from "~/composables/useStorage";
+import type { Brew } from "~/types/index";
 
 const beanStore = useBeanStore();
 const grinderStore = useGrinderStore();
