@@ -5,12 +5,12 @@ export const primitive = {
   borderRadius: {
     none: "0",
     xs: "2px",
-    sm: "4px",
-    md: "6px",
-    lg: "8px",
-    xl: "10px",
-    "2xl": "12px",
-    "3xl": "16px",
+    sm: "0.25rem",
+    md: "0.375rem",
+    lg: "0.5rem",
+    xl: "0.75rem",
+    "2xl": "1rem",
+    "3xl": "1.25rem",
     full: "9999px",
   },
   aqua: {
@@ -41,7 +41,7 @@ export const semantic = {
     shadow: "0 0 0 2px color-mix(in srgb, {sky.400} 25%, transparent)",
   },
   disabledOpacity: "0.5",
-  iconSize: "1rem",
+  iconSize: "0.875rem",
   anchorGutter: "2px",
   primary: {
     50: "{aqua.50}",
@@ -61,18 +61,18 @@ export const semantic = {
   },
   formField: {
     paddingX: "0.875rem",
-    paddingY: "0.625rem",
+    paddingY: "0.5625rem",
     borderRadius: "{border.radius.xl}",
     shadow: "var(--shadow-sm)",
     sm: {
-      fontSize: "0.875rem",
+      fontSize: "0.8125rem",
       paddingX: "0.75rem",
-      paddingY: "0.5rem",
+      paddingY: "0.4375rem",
     },
     lg: {
-      fontSize: "1.125rem",
+      fontSize: "1rem",
       paddingX: "1rem",
-      paddingY: "0.75rem",
+      paddingY: "0.6875rem",
     },
     focusRing: {
       width: "0",
@@ -84,17 +84,17 @@ export const semantic = {
     transitionDuration: "0.2s",
   },
   list: {
-    padding: "0.5rem",
-    gap: "2px",
+    padding: "0.375rem",
+    gap: "0.125rem",
     header: {
-      padding: "1rem 1.25rem 0.5rem 1.25rem",
+      padding: "0.75rem 1rem 0.375rem 1rem",
     },
     option: {
-      padding: "0.375rem 1rem",
-      borderRadius: "{border.radius.md}",
+      padding: "0.5rem 0.75rem",
+      borderRadius: "{border.radius.lg}",
     },
     optionGroup: {
-      padding: "0.75rem 1rem",
+      padding: "0.5rem 0.75rem",
       fontWeight: "600",
     },
   },
@@ -103,16 +103,16 @@ export const semantic = {
   },
   navigation: {
     list: {
-      padding: "0.25rem 0",
-      gap: "0",
+      padding: "0.375rem",
+      gap: "0.125rem",
     },
     item: {
-      padding: "0.75rem 1rem",
-      borderRadius: "{border.radius.md}",
-      gap: "0.75rem",
+      padding: "0.5rem 0.75rem",
+      borderRadius: "{border.radius.lg}",
+      gap: "0.5rem",
     },
     submenuLabel: {
-      padding: "0.75rem 1rem",
+      padding: "0.5rem 0.75rem",
       fontWeight: "600",
     },
     submenuIcon: {
@@ -130,8 +130,8 @@ export const semantic = {
       shadow: "var(--shadow-lg)",
     },
     modal: {
-      borderRadius: "{border.radius.3xl}",
-      padding: "1.5rem",
+      borderRadius: "{border.radius.2xl}",
+      padding: "1.25rem",
       shadow: "var(--shadow-xl)",
     },
     navigation: {
@@ -270,10 +270,24 @@ export const semantic = {
 export const components = {
   button: {
     root: {
-      paddingX: "0.9rem",
-      paddingY: "0.525rem",
+      paddingX: "0.875rem",
+      paddingY: "0.5625rem",
+      gap: "0.4375rem",
       borderRadius: "{border.radius.xl}",
+      iconOnlyWidth: "2.5rem",
       label: { fontWeight: "500" },
+      sm: {
+        fontSize: "0.8125rem",
+        paddingX: "0.75rem",
+        paddingY: "0.375rem",
+        iconOnlyWidth: "2rem",
+      },
+      lg: {
+        fontSize: "0.9375rem",
+        paddingX: "1.125rem",
+        paddingY: "0.6875rem",
+        iconOnlyWidth: "2.75rem",
+      },
     },
     colorScheme: {
       light: {
@@ -387,6 +401,23 @@ export const components = {
       .p-button {
         box-shadow: var(--shadow-xs);
         font-size: 0.875rem;
+        line-height: 1.35;
+        letter-spacing: -0.005em;
+      }
+      .p-button-icon {
+        font-size: 0.875rem;
+      }
+      .p-button-sm {
+        font-size: var(--p-button-sm-font-size);
+      }
+      .p-button-sm .p-button-icon {
+        font-size: var(--p-button-sm-font-size);
+      }
+      .p-button-lg {
+        font-size: var(--p-button-lg-font-size);
+      }
+      .p-button-lg .p-button-icon {
+        font-size: var(--p-button-lg-font-size);
       }
       .p-button-text,
       .p-button-link {
@@ -395,19 +426,26 @@ export const components = {
     `,
   },
   confirmdialog: {
-    icon: { size: "1.5rem", color: "{rose.500}" },
-    content: { gap: "0.875rem" },
+    icon: { size: "1.25rem", color: "{rose.500}" },
+    content: { gap: "0.75rem" },
+    css: `
+      .p-confirmdialog-message {
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+    `,
   },
   datepicker: {
     panel: {
       borderRadius: "{border.radius.2xl}",
       borderColor: "{sky.200}",
-      padding: "1rem",
+      padding: "0.875rem",
       shadow: "var(--shadow-lg)",
     },
-    header: { borderColor: "{surface.200}", padding: "0 0 0.625rem 0" },
-    title: { fontWeight: "600" },
+    header: { borderColor: "{surface.200}", padding: "0 0 0.5rem 0" },
+    title: { gap: "0.375rem", fontWeight: "600" },
     dropdown: {
+      width: "2.25rem",
       borderColor: "{form.field.border.color}",
       hoverBorderColor: "{sky.300}",
       activeBorderColor: "{sky.400}",
@@ -422,14 +460,26 @@ export const components = {
       hoverColor: "{sky.800}",
       borderRadius: "{border.radius.lg}",
     },
-    weekDay: { fontWeight: "600", color: "{text.muted.color}" },
+    weekDay: {
+      padding: "0.25rem",
+      fontWeight: "500",
+      color: "{text.muted.color}",
+    },
     date: {
+      width: "2rem",
+      height: "2rem",
+      padding: "0.125rem",
       hoverBackground: "{sky.50}",
       hoverColor: "{sky.800}",
       selectedBackground: "{primary.color}",
       selectedColor: "{primary.contrast.color}",
     },
-    timePicker: { borderColor: "{surface.200}", padding: "0.75rem 0 0 0" },
+    timePicker: {
+      borderColor: "{surface.200}",
+      padding: "0.625rem 0 0 0",
+      gap: "0.5rem",
+      buttonGap: "0.125rem",
+    },
     colorScheme: {
       light: {
         dropdown: {
@@ -443,6 +493,23 @@ export const components = {
         today: { background: "{sky.100}", color: "{sky.800}" },
       },
     },
+    css: `
+      .p-datepicker-title {
+        font-size: 0.875rem;
+        letter-spacing: -0.01em;
+      }
+      .p-datepicker-weekday {
+        font-size: 0.75rem;
+      }
+      .p-datepicker-day-view {
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .p-datepicker-time-picker span {
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+      }
+    `,
   },
   floatlabel: {
     root: {
@@ -453,6 +520,11 @@ export const components = {
       borderRadius: "{border.radius.sm}",
       active: { background: "{form.field.background}", padding: "0 0.375rem" },
     },
+    css: `
+      .p-floatlabel label {
+        font-size: 0.875rem;
+      }
+    `,
   },
   inputnumber: {
     button: { width: "2.25rem" },
@@ -471,6 +543,25 @@ export const components = {
         },
       },
     },
+    css: `
+      .p-inputnumber-input {
+        font-variant-numeric: tabular-nums;
+      }
+    `,
+  },
+  inputtext: {
+    css: `
+      .p-inputtext {
+        font-size: 0.875rem;
+        line-height: 1.43;
+      }
+      .p-inputtext-sm {
+        font-size: var(--p-inputtext-sm-font-size);
+      }
+      .p-inputtext-lg {
+        font-size: var(--p-inputtext-lg-font-size);
+      }
+    `,
   },
   menu: {
     root: {
@@ -482,15 +573,29 @@ export const components = {
     item: {
       padding: "0.5rem 0.75rem",
       borderRadius: "{border.radius.lg}",
-      gap: "0.625rem",
+      gap: "0.5rem",
       focusBackground: "{sky.50}",
       color: "{surface.700}",
       focusColor: "{sky.900}",
       icon: { color: "{surface.400}", focusColor: "{sky.600}" },
     },
+    css: `
+      .p-menu {
+        min-width: 10.5rem;
+      }
+      .p-menu-item-link {
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.35;
+      }
+      .p-menu-item-icon {
+        font-size: 0.8125rem;
+      }
+    `,
   },
   message: {
     root: { borderRadius: "{border.radius.xl}" },
+    content: { padding: "0.5rem 0.75rem", gap: "0.5rem" },
     text: {
       fontSize: "0.875rem",
       fontWeight: "500",
@@ -544,9 +649,17 @@ export const components = {
         },
       },
     },
+    css: `
+      .p-message-text {
+        line-height: 1.4;
+      }
+      .p-message-simple {
+        margin-top: 0.25rem;
+      }
+    `,
   },
   rating: {
-    root: { gap: "0.3rem" },
+    root: { gap: "0.25rem" },
     icon: {
       size: "1rem",
       color: "{surface.300}",
@@ -555,17 +668,39 @@ export const components = {
     },
   },
   select: {
-    dropdown: { width: "2.5rem", color: "{surface.500}" },
+    dropdown: { width: "2.25rem", color: "{surface.500}" },
     clearIcon: { color: "{surface.400}" },
     list: { padding: "0.375rem", gap: "2px" },
     option: { padding: "0.5rem 0.75rem", borderRadius: "{border.radius.lg}" },
     checkmark: { color: "{sky.700}" },
+    css: `
+      .p-select-label {
+        font-size: 0.875rem;
+        line-height: 1.43;
+      }
+      .p-select-option {
+        font-size: 0.875rem;
+        line-height: 1.35;
+      }
+    `,
+  },
+  textarea: {
+    css: `
+      .p-textarea {
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+    `,
   },
   toast: {
-    root: { width: "24rem", borderRadius: "{border.radius.2xl}" },
-    content: { padding: "0.875rem 1rem", gap: "0.75rem" },
+    root: { width: "22rem", borderRadius: "{border.radius.2xl}" },
+    content: { padding: "0.75rem 1rem", gap: "0.625rem" },
+    text: { gap: "0.1875rem" },
+    icon: { size: "1rem" },
     summary: { fontSize: "0.875rem", fontWeight: "600" },
     detail: { fontSize: "0.8125rem", fontWeight: "400" },
+    closeButton: { width: "1.625rem", height: "1.625rem" },
+    closeIcon: { size: "0.8125rem" },
     colorScheme: {
       light: {
         root: { blur: "10px" },
@@ -637,12 +772,24 @@ export const components = {
         },
       },
     },
+    css: `
+      .p-toast {
+        max-width: calc(100vw - 2rem);
+      }
+      .p-toast-summary {
+        line-height: 1.35;
+      }
+      .p-toast-detail {
+        line-height: 1.4;
+      }
+    `,
   },
   tag: {
     root: {
       borderRadius: "{border.radius.full}",
       roundedBorderRadius: "{border.radius.full}",
-      padding: "0.2rem 0.625rem",
+      padding: "0.1875rem 0.625rem",
+      gap: "0.25rem",
       fontSize: "0.75rem",
       fontWeight: "500",
     },
@@ -675,22 +822,24 @@ export const components = {
     css: `
       .p-tag {
         border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+        line-height: 1.25;
       }
     `,
   },
   dialog: {
     header: {
-      padding: "1.125rem 1.5rem",
+      padding: "1rem 1.25rem",
     },
     title: {
       fontSize: "1rem",
       fontWeight: "600",
     },
     content: {
-      padding: "1.25rem 1.5rem",
+      padding: "1.25rem",
     },
     footer: {
-      padding: "1rem 1.5rem",
+      padding: "0.875rem 1.25rem",
+      gap: "0.5rem",
     },
     css: `
       .p-dialog {
@@ -708,6 +857,10 @@ export const components = {
         --p-button-text-secondary-color: var(--p-sky-700);
         --p-button-text-secondary-hover-background: var(--p-sky-100);
         --p-button-text-secondary-active-background: var(--p-sky-200);
+      }
+      .p-dialog-title {
+        letter-spacing: -0.015em;
+        line-height: 1.35;
       }
       .p-dialog-footer {
         background: var(--p-dialog-background);
