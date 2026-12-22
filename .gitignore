@@ -8,5 +8,5 @@ node_modules
 .env
 dist
 
-# Supabase CLI temp files
-supabase/.temp/
+.wrangler/
+.dev.vars

@@ -1,19 +1,30 @@
-import type { User } from "@supabase/supabase-js";
+import { oneTapClient } from "better-auth/client/plugins";
+import { createAuthClient } from "better-auth/vue";
+import type { AuthUser } from "~/types";
 import { startReplication, stopReplication } from "./useReplication";
 
-/**
- * Authentication composable for Supabase
- * Handles Google OAuth sign-in, sign-out, and auth state management
- */
+let client: ReturnType<typeof createClient> | undefined;
+
+function createClient(googleClientId: string) {
+  return createAuthClient({
+    baseURL: window.location.origin,
+    plugins: googleClientId ? [oneTapClient({ clientId: googleClientId })] : [],
+  });
+}
+
 export const useAuth = () => {
   const nuxtApp = useNuxtApp();
-  const { $supabase } = nuxtApp;
-  const user = useState<User | null>("auth-user", () => null);
+  const user = useState<AuthUser | null>("auth-user", () => null);
   const loading = useState<boolean>("auth-loading", () => false);
   const initialized = useState<boolean>("auth-initialized", () => false);
   const error = useState<string | null>("auth-error", () => null);
 
-  function startSessionReplication(sessionUser: User, resync = false) {
+  function authClient() {
+    client ??= createClient(useRuntimeConfig().public.googleClientId);
+    return client;
+  }
+
+  function startSessionReplication(sessionUser: AuthUser, resync = false) {
     void nuxtApp
       .runWithContext(() => startReplication(sessionUser, { resync }))
       .catch((err: unknown) => {
@@ -22,79 +33,33 @@ export const useAuth = () => {
       });
   }
 
-  /**
-   * Initialize authentication state
-   * Should be called on app mount
-   */
   const initAuth = async () => {
     loading.value = true;
     error.value = null;
-
     try {
-      // Get current session
-      const {
-        data: { session },
-        error: sessionError,
-      } = await $supabase.auth.getSession();
-
-      if (sessionError) throw sessionError;
-      user.value = session?.user ?? null;
-
-      const {
-        data: { subscription },
-      } = $supabase.auth.onAuthStateChange((event, session) => {
-        if (event === "INITIAL_SESSION") return;
-        user.value = session?.user ?? null;
-
-        if (event === "SIGNED_IN" && session?.user) {
-          startSessionReplication(session.user, true);
-        } else if (event === "SIGNED_OUT") {
-          nuxtApp.runWithContext(stopReplication);
-        }
-      });
-
-      if (session?.user) {
-        startSessionReplication(session.user);
-      }
-
-      // Return cleanup function
-      return () => {
-        subscription.unsubscribe();
-      };
+      const result = await authClient().getSession();
+      if (result.error) throw new Error(result.error.message);
+      user.value = result.data?.user ?? null;
+      if (user.value) startSessionReplication(user.value);
     } catch (err) {
       error.value =
         err instanceof Error ? err.message : "Auth initialization failed";
-      console.error("Auth initialization error:", err);
     } finally {
       loading.value = false;
       initialized.value = true;
     }
   };
 
-  /**
-   * Sign in with Google OAuth
-   * Redirects to Google sign-in page, then to /auth/callback
-   */
   const signInWithGoogle = async () => {
     loading.value = true;
     error.value = null;
-
     try {
-      const { data, error: signInError } = await $supabase.auth.signInWithOAuth(
-        {
-          provider: "google",
-          options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
-            queryParams: {
-              access_type: "offline",
-              prompt: "consent",
-            },
-          },
-        },
-      );
-
-      if (signInError) throw signInError;
-      return data;
+      const result = await authClient().signIn.social({
+        provider: "google",
+        callbackURL: `${window.location.origin}/auth/callback`,
+      });
+      if (result.error) throw new Error(result.error.message);
+      return result.data;
     } catch (err) {
       error.value = err instanceof Error ? err.message : "Sign in failed";
       throw err;
@@ -103,16 +68,24 @@ export const useAuth = () => {
     }
   };
 
-  /**
-   * Sign out the current user
-   * Stops replication and clears local auth state
-   */
+  const signInWithGoogleIdToken = async (idToken: string) => {
+    const response = await fetch("/api/auth/one-tap/callback", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+    });
+    if (!response.ok) throw new Error("Google One Tap sign in failed");
+    await initAuth();
+  };
+
   const signOut = async () => {
     loading.value = true;
     error.value = null;
-
     try {
-      await $supabase.auth.signOut();
+      const result = await authClient().signOut();
+      if (result.error) throw new Error(result.error.message);
+      nuxtApp.runWithContext(stopReplication);
       user.value = null;
     } catch (err) {
       error.value = err instanceof Error ? err.message : "Sign out failed";
@@ -122,32 +95,15 @@ export const useAuth = () => {
     }
   };
 
-  /**
-   * Get the current access token for API calls
-   */
-  const getAccessToken = async (): Promise<string | null> => {
-    try {
-      const { data } = await $supabase.auth.getSession();
-      return data.session?.access_token || null;
-    } catch {
-      return null;
-    }
-  };
-
-  /**
-   * Check if user is authenticated
-   */
-  const isAuthenticated = computed(() => user.value !== null);
-
   return {
     user,
     loading,
     error,
-    isAuthenticated,
     initialized,
+    isAuthenticated: computed(() => user.value !== null),
     initAuth,
     signInWithGoogle,
+    signInWithGoogleIdToken,
     signOut,
-    getAccessToken,
   };
 };

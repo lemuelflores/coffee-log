@@ -1,10 +1,10 @@
-import type { User } from "@supabase/supabase-js";
 import type { RxCollection } from "rxdb";
 import {
   type RxReplicationState,
   replicateRxCollection,
 } from "rxdb/plugins/replication";
 import type { Ref } from "vue";
+import type { AuthUser } from "~/types";
 import { getRxDB } from "./useRxDB";
 
 interface PullCheckpoint {
@@ -92,9 +92,9 @@ async function settleSync(run: ReplicationRun, sync: Ref<SyncState>) {
   if (currentRun === run) setLastSyncTime(sync);
 }
 
-/** Start replication with Supabase for all collections */
+/** Start replication for all collections. */
 export function startReplication(
-  user: User,
+  user: AuthUser,
   { resync = false } = {},
 ): Promise<void> {
   const existingRun = currentRun;
@@ -106,8 +106,6 @@ export function startReplication(
     });
   }
 
-  const { $supabase } = useNuxtApp();
-  const { supabaseUrl } = useRuntimeConfig().public;
   const sync = useSyncState();
   if (currentRun) {
     stopReplication();
@@ -129,20 +127,19 @@ export function startReplication(
     operation: "pull" | "push",
     payload: object,
   ): Promise<ReplicationDocument[]> {
-    const { data, error } = await $supabase.auth.getSession();
-    if (error) throw error;
-    if (currentRun !== run || data.session?.user.id !== user.id) {
+    if (currentRun !== run) {
       throw new Error("No session available for this replication");
     }
     if (localStorage.getItem(SYNC_USER_KEY) !== user.id) {
       throw new Error(SYNC_ACCOUNT_ERROR);
     }
 
-    const response = await fetch(`${supabaseUrl}/functions/v1/${operation}`, {
+    const response = await fetch(`/api/sync/${operation}`, {
       method: "POST",
+      credentials: "include",
       headers: {
-        Authorization: `Bearer ${data.session.access_token}`,
         "Content-Type": "application/json",
+        "X-Sync-User-Id": user.id,
       },
       body: JSON.stringify(payload),
     });
@@ -169,7 +166,7 @@ export function startReplication(
       PullCheckpoint | null
     >({
       collection,
-      replicationIdentifier: `supabase-v2-${user.id}-${table}`,
+      replicationIdentifier: `cloudflare-v1-${user.id}-${table}`,
       live: true,
       pull: {
         async handler(lastPulledCheckpoint, batchSize) {
@@ -289,7 +286,7 @@ export function isReplicationActive() {
 }
 
 /** Manually trigger sync (e.g., for "Sync Now" button) */
-export async function manualSync(user: User) {
+export async function manualSync(user: AuthUser) {
   const sync = useSyncState();
   sync.value.syncError = null;
 

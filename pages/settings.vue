@@ -26,7 +26,6 @@ declare global {
 
 const auth = useAuth();
 const { initialized, loading, user } = auth;
-const { $supabase } = useNuxtApp();
 const syncState = useSyncState();
 
 // Load Google Identity Services script
@@ -77,13 +76,7 @@ const handleGoogleCredentialResponse = async (
   response: GoogleCredentialResponse,
 ) => {
   try {
-    const { data, error } = await $supabase.auth.signInWithIdToken({
-      provider: "google",
-      token: response.credential,
-    });
-
-    if (error) throw error;
-    console.log("Signed in with Google One Tap");
+    await auth.signInWithGoogleIdToken(response.credential);
   } catch (error) {
     console.error("Google One Tap sign in failed:", error);
   }

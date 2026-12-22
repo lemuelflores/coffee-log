@@ -8,15 +8,13 @@ export default defineNuxtConfig({
 
   typescript: {
     tsConfig: {
-      exclude: ["../supabase/functions"],
+      exclude: ["../worker"],
     },
   },
 
   runtimeConfig: {
     public: {
-      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL,
-      supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY,
-      googleClientId: process.env.NUXT_PUBLIC_GOOGLE_CLIENT_ID,
+      googleClientId: process.env.NUXT_PUBLIC_GOOGLE_CLIENT_ID || "",
     },
   },
 
@@ -123,6 +121,14 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      proxy: {
+        "/api": {
+          target: process.env.CLOUDFLARE_WORKER_URL || "http://127.0.0.1:8787",
+          changeOrigin: true,
+        },
+      },
+    },
   },
 
   primevue: {

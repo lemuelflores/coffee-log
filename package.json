@@ -4,7 +4,13 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev",
+    "dev": "concurrently -n web,worker -c cyan,yellow \"bun run dev:web\" \"bun run dev:worker\"",
+    "dev:web": "nuxt dev",
+    "dev:worker": "wrangler dev --port 8787",
+    "db:migrate:local": "wrangler d1 migrations apply coffee-log --local",
+    "db:migrate:remote": "wrangler d1 migrations apply coffee-log --remote",
+    "deploy": "bun run generate && wrangler deploy",
+    "typecheck:worker": "tsc --noEmit -p worker/tsconfig.json",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
@@ -13,10 +19,10 @@
     "@pinia/nuxt": "^1.0.4",
     "@primeuix/themes": "^2.0.3",
     "@primevue/forms": "^4.5.5",
-    "@supabase/supabase-js": "^2.121.0",
     "@vuelidate/core": "^2.0.3",
     "@vuelidate/validators": "^2.0.4",
     "@vueuse/nuxt": "^15.1.0",
+    "better-auth": "^1.7.31",
     "chart.js": "^4.6.3",
     "nuxt": "^4.7.1",
     "nuxt-clarity-analytics": "0.0.9",
@@ -33,9 +39,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@nuxt/devtools": "^4.4.0",
     "@primevue/nuxt-module": "^4.5.5",
     "@tailwindcss/vite": "^4.3.5",
-    "@vite-pwa/nuxt": "^2.0.5"
+    "@vite-pwa/nuxt": "^2.0.5",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }

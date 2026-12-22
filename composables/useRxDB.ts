@@ -1,9 +1,9 @@
 import {
+  addRxPlugin,
+  createRxDatabase,
   type MigrationStrategy,
   type RxCollection,
   type RxDatabase,
-  addRxPlugin,
-  createRxDatabase,
 } from "rxdb";
 import { RxDBMigrationSchemaPlugin } from "rxdb/plugins/migration-schema";
 import { getRxStorageDexie } from "rxdb/plugins/storage-dexie";
@@ -128,7 +128,7 @@ export async function getRxDB(): Promise<RxDatabase> {
 
 /**
  * Generate a UUID v4 for document IDs
- * Compatible with RxDB and Supabase
+ * Compatible with RxDB replication.
  */
 export function generateUUID(): string {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
